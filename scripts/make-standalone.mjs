@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import path from 'node:path';
+const root = '/home/ubuntu/guia-santiago-2026';
+const dist = path.join(root, 'dist/public');
+let html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
+const cssFile = fs.readdirSync(path.join(dist, 'assets')).find(file => file.endsWith('.css'));
+const jsFile = fs.readdirSync(path.join(dist, 'assets')).find(file => file.endsWith('.js'));
+const css = fs.readFileSync(path.join(dist, 'assets', cssFile), 'utf8');
+const js = fs.readFileSync(path.join(dist, 'assets', jsFile), 'utf8');
+html = html.replace(/<link[^>]+href="\/assets\/[^>]+>/g, `<style>${css}</style>`);
+html = html.replace(/<script type="module"[^>]+src="\/assets\/[^>]+><\/script>/g, `<script>${js}</script>`);
+html = html.replace(/\n\s*<script defer[^>]+><\/script>/g, '');
+fs.writeFileSync(path.join(root, 'guia-santiago-2026.html'), html);
+console.log(path.join(root, 'guia-santiago-2026.html'));
