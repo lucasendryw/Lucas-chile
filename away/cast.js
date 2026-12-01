@@ -357,34 +357,43 @@ export const EXPR_REI = {
 };
 
 // ——————————————————————— ZECA (sambista, caricatura) ———————————————————————
-export const PALZ = { skin: '#b67a52', skinS: '#97603d', hair: '#2a211c', hairG: '#8a837c', hat: '#efe1b4', hatS: '#d2c08a', band: '#2a2230', shirt: '#3fb08a', shirtS: '#2f8c6d', pants: '#f1eee6', pantsS: '#d3cfc6' };
+export const PALZ = { skin: '#c08a62', skinS: '#9c6842', hair: '#2a211c', hairG: '#8a837c', hat: '#efe1b4', hatS: '#d2c08a', band: '#2a2230', shirt: '#3fb08a', shirtS: '#2f8c6d', pants: '#f1eee6', pantsS: '#d3cfc6' };
 export function zecaHead(H) {
-  const E = H.e || EXPR.neutro, t = H.t || 0, ox = (H.turn || 0) * 22;
-  for (const sx of [-1, 1]) shape(ell(sx * 92 + ox * .5, 14, 16, 24, 16), { fill: PALZ.skin, lw: 6 });
-  // rosto redondo e bochechudo
-  shape(spline([[0, -100], [66, -92], [98, -30], [100, 50], [70, 108], [0, 122], [-70, 108], [-100, 50], [-98, -30], [-66, -92]]), {
+  const E = H.e || EXPR.neutro, t = H.t || 0, ox = (H.turn || 0) * 20;
+  // orelhas de abano
+  for (const sx of [-1, 1]) shape(spline([[sx * 100, -30], [sx * 126, -40], [sx * 132, 0], [sx * 120, 36], [sx * 100, 40]]), { fill: PALZ.skin, lw: 6, shade: () => stroke(arc(sx * 116, 0, 8, 22, sx > 0 ? -1.2 : Math.PI - 1.2, sx > 0 ? 1.2 : Math.PI + 1.2, 8), 3, { line: PALZ.skinS }) });
+  // rosto largo e quadrado, papada embaixo
+  shape(spline([[0, -112], [74, -106], [104, -60], [108, 10], [102, 70], [74, 116], [30, 134], [0, 138], [-30, 134], [-74, 116], [-102, 70], [-108, 10], [-104, -60], [-74, -106]]), {
     fill: PALZ.skin, lw: 7, shade: () => {
-      fillOnly(ell(74 + ox, 30, 40, 120, 24), PALZ.skinS, { boil: .3 });
-      for (const sx of [-1, 1]) fillOnly(ell(ox + sx * 52, 46, 24, 16, 16), '#9a5a3e', { boil: .3, alpha: .7 });
-            for (let i = 0; i < 30; i++) { const a = Math.PI * (.12 + .76 * ((i * .618) % 1)), r = 74 + (i * 13 % 26); dot(ox * .8 + Math.cos(a) * r * .85, 52 + Math.sin(a) * r * .55, 1.6, PALZ.skinS); }
+      fillOnly(ell(84 + ox, 20, 40, 130, 24), PALZ.skinS, { boil: .3 });
+      for (const sx of [-1, 1]) fillOnly(ell(ox + sx * 60, 54, 22, 16, 16), '#a3613f', { boil: .3, alpha: .5 });
+      for (const dy of [-80, -68, -56]) stroke(quad([ox - 40, dy], [ox, dy - 5], [ox + 40, dy]), 3, { line: PALZ.skinS });   // rugas da testa
+      for (const sx of [-1, 1]) stroke(spline([[ox + sx * 34, 38], [ox + sx * 52, 64], [ox + sx * 54, 92], [ox + sx * 44, 112]], false), 4, { line: PALZ.skinS });   // sulcos nariz→boca
+      stroke(quad([ox - 46, 132], [ox, 146], [ox + 46, 132]), 3.5, { line: PALZ.skinS });   // papada
+      for (let i = 0; i < 26; i++) { const a = Math.PI * (.15 + .7 * ((i * .618) % 1)), r = 80 + (i * 13 % 24); dot(ox * .8 + Math.cos(a) * r * .8, 60 + Math.sin(a) * r * .6, 1.5, PALZ.skinS); }
     }
   });
-  const eyeY = -6, eyeX = 30;
+  // cabelo curto rente, linha reta com entradas
+  shape(spline([[-106, -40], [-108, -84], [-84, -116], [-50, -128], [-20, -118], [0, -122], [20, -118], [50, -128], [84, -116], [108, -84], [106, -40], [94, -68], [70, -94], [36, -96], [0, -92], [-36, -96], [-70, -94], [-94, -68]]), { fill: PALZ.hair, lw: 6, shade: () => { for (const sx of [-1, 1]) fillOnly(ell(sx * 100, -50, 12, 26, 10), PALZ.hairG, { boil: .3 }); } });
+  // olhos pequenos, apertados, com olheiras
+  const eyeY = -14, eyeX = 34;
   const lid = E.lid || [0, 0], lower = E.lower || [0, 0];
   for (const [i, sx] of [[0, -1], [1, 1]]) {
     const ex = ox + sx * eyeX;
-    eye(ex, eyeY, 22, 22, { lid: lid[i] * .7 + .2, lower: lower[i] + .2, look: E.look || [0, 0], pupil: E.pupil ?? 3.4, skin: PALZ.skin, closed: E.closed, jit: E.jit, t });
-    stroke(arc(ex, eyeY + 26, 18, 8, Math.PI * .15, Math.PI * .85, 8), 3, { line: PALZ.skinS });
-    brow(ex, eyeY - 36, 46, sx, E.brow || {}, 5.5, PALZ.hair);
+    eye(ex, eyeY, 21, 15, { lid: Math.max(.28, lid[i]), lower: Math.max(.2, lower[i]), look: E.look || [0, 0], pupil: E.pupil ?? 3.6, skin: PALZ.skin, closed: E.closed, jit: E.jit, t, lw: 5 });
+    stroke(arc(ex, eyeY + 20, 20, 9, Math.PI * .1, Math.PI * .9, 8), 3.5, { line: PALZ.skinS });
+    stroke(arc(ex, eyeY + 28, 18, 8, Math.PI * .15, Math.PI * .85, 8), 3, { line: PALZ.skinS });
+    // sobrancelha grossa e reta
+    const b = E.brow || {}, by = eyeY - 30 - (b.up || 0) * 10;
+    shape([[ex - sx * 4, by + 4 + (b.ang || 0) * 6], [ex + sx * 34, by - 2], [ex + sx * 36, by + 8], [ex - sx * 4, by + 14 + (b.ang || 0) * 6]], { fill: PALZ.hair, lw: 4 });
   }
-  shape(spline([[ox * 1.3 - 12, 6], [ox * 1.3 + 12, 6], [ox * 1.3 + 30, 34], [ox * 1.3 + 16, 50], [ox * 1.3, 46], [ox * 1.3 - 16, 50], [ox * 1.3 - 30, 34]]), { fill: '#a86d48', lw: 6, shade: () => fillOnly(ell(ox * 1.3 + 16, 34, 12, 14, 12), PALZ.skinS, { boil: .3 }) });
+  // nariz largo
+  const nx = ox * 1.3;
+  shape(spline([[nx - 10, -10], [nx + 10, -10], [nx + 18, 22], [nx + 36, 36], [nx + 30, 54], [nx + 12, 56], [nx, 50], [nx - 12, 56], [nx - 30, 54], [nx - 36, 36], [nx - 18, 22]]), { fill: PALZ.skin, lw: 6, shade: () => { fillOnly(ell(nx + 22, 34, 14, 18, 12), PALZ.skinS, { boil: .3 }); for (const sx of [-1, 1]) dot(nx + sx * 16, 48, 4, '#5e3622'); } });
+  // boca: lábios finos, sorriso fechado de canto
   const m = { ...(E.m || {}) }; if (H.talk) m.o = Math.max(m.o || 0, H.talk);
-  mouth(ox * 1.2, 80, 56, m);
-  // cabelo curto, escuro com grisalho nas laterais
-  shape(spline([[-98, -40], [-100, -84], [-70, -118], [-20, -132], [30, -130], [76, -114], [100, -80], [98, -40], [80, -86], [40, -104], [0, -108], [-44, -102], [-82, -84]]), { fill: PALZ.hair, lw: 6, shade: () => { for (const sx of [-1, 1]) fillOnly(ell(sx * 90, -60, 16, 30, 12), PALZ.hairG, { boil: .3 }); } });
-  stroke(quad([ox * 1.2 - 40, 112], [ox * 1.2, 128], [ox * 1.2 + 40, 112]), 3, { line: PALZ.skinS });   // papada
-  for (const sx of [-1, 1]) stroke(quad([ox + sx * 46, 40], [ox + sx * 62, 70], [ox + sx * 56, 96]), 3, { line: PALZ.skinS });   // bigode chinês (rugas)
-  extras(E, t, 100, eyeY, eyeX);
+  mouth(ox * 1.2, 90, 60, m);
+  extras(E, t, 110, eyeY, eyeX);
 }
 export function copo(x, y, s = 1, rot = 0) {
   push(); translate(x, y); rotate(rot); scale(s);
@@ -395,30 +404,32 @@ export function zeca(P) {
   const f = P.face ?? 1, t = P.t || 0, br = 1 + Math.sin(t * 2.3) * .012, tr = P.turn || 0;
   push(); translate(P.x, P.y + (P.bob || 0)); scale((P.s ?? 1) * f, (P.s ?? 1) * (P.sq ?? 1) * br); rotate(P.lean || 0);
   for (const sx of [-1, 1]) {
-    shape(noodle([sx * 34, -150], [sx * 36, -26], sx * -3, 54, 48), { fill: PALZ.pants, lw: 7, shade: () => fillOnly(rect(sx > 0 ? 36 : 4, -160, 28, 140), PALZ.pantsS, { boil: .3 }) });
+    shape(noodle([sx * 40, -80], [sx * 42, -26], sx * -2, 62, 56), { fill: PALZ.pants, lw: 7, shade: () => fillOnly(rect(sx > 0 ? 36 : 4, -160, 28, 140), PALZ.pantsS, { boil: .3 }) });
     shape(spline([[sx * 36 - 40, 0], [sx * 36 - 30, -18], [sx * 36 + 30, -18], [sx * 36 + 42, 0]]), { fill: '#7a5a3a', lw: 6 });
   }
   const arm = (sx, A) => {
     const a = A || {}, h = a.h || [sx * 110, -170];
-    shape(noodle([sx * 84, -290], h, a.bend ?? sx * 14, 42, 36), { fill: PALZ.skin, lw: 7 });
-    shape(noodle([sx * 84, -290], [lerp(sx * 84, h[0], .4), lerp(-290, h[1], .4)], 0, 52, 46), { fill: PALZ.shirt, lw: 7 });
+    shape(noodle([sx * 96, -282], h, a.bend ?? sx * 14, 42, 36), { fill: PALZ.skin, lw: 7 });
+    shape(noodle([sx * 96, -282], [lerp(sx * 96, h[0], .4), lerp(-282, h[1], .4)], 0, 54, 48), { fill: PALZ.shirt, lw: 7 });
     const ang = a.ang ?? (sx > 0 ? Math.PI / 2.2 : Math.PI - Math.PI / 2.2);
     if (a.copo) copo(h[0] + sx * 8, h[1] + 10, 1, a.copoRot || 0);
     hand(h[0] + sx * 6, h[1] + 14, ang, { pose: a.pose || 'open', col: PALZ.skin });
   };
-  // barriga + camisa florida
-  shape(spline([[-92, -300], [92, -300], [118, -200], [110, -120], [0, -100], [-110, -120], [-118, -200]]), {
+  // barriga de chope: bem redonda e projetada
+  shape(spline([[-90, -300], [90, -300], [128, -240], [150, -160], [138, -90], [90, -60], [0, -52], [-90, -60], [-138, -90], [-150, -160], [-128, -240]]), {
     fill: PALZ.shirt, lw: 7, shade: () => {
-      fillOnly(rect(50 + tr * 20, -320, 90, 240), PALZ.shirtS, { boil: .3 });
-      fillOnly([[-26, -304], [26, -304], [8, -230], [-8, -230]], PALZ.skin, { boil: .4 });
-      for (let k = 0; k < 3; k++) dot(4, -210 + k * 40, 4, '#f3eee0');
+      fillOnly(ell(96 + tr * 20, -160, 60, 140, 20), PALZ.shirtS, { boil: .3 });
+      fillOnly([[-24, -304], [24, -304], [8, -236], [-8, -236]], PALZ.skin, { boil: .4 });
+      stroke(spline([[4, -230], [10, -170], [14, -110], [8, -62]], false), 3, { line: PALZ.shirtS });   // carcela
+      for (let k = 0; k < 4; k++) dot(8 + k * 2, -214 + k * 46, 4, '#f3eee0');
+      for (const sx of [-1, 1]) stroke(quad([sx * 30, -120], [sx * 70, -100], [sx * 110, -120]), 3, { line: PALZ.shirtS });   // dobras esticadas
     }
   });
   shape([[-34, -304], [0, -270], [-20, -250], [-46, -290]], { fill: PALZ.shirt, lw: 5 });
   shape([[34, -304], [0, -270], [20, -250], [46, -290]], { fill: PALZ.shirt, lw: 5 });
   arm(1, P.armR); arm(-1, P.armL);
-  shape(rr(-28, -340, 56, 50, 14), { fill: PALZ.skin, lw: 6 });
-  push(); translate(tr * 8, -405); rotate(P.headTilt || 0);
+  shape(rr(-36, -336, 72, 48, 16), { fill: PALZ.skin, lw: 6 });
+  push(); translate(tr * 8, -420); rotate(P.headTilt || 0);
   zecaHead({ e: P.e, turn: tr, t, talk: P.talk });
   pop();
   pop();
