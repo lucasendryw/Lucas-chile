@@ -2,6 +2,7 @@
 // Coordenadas locais: origem nos pés, y para baixo. Cabeças desenhadas centradas em (0,0).
 import { clamp, lerp, TAU } from '/core/lib.js';
 import { INK, push, pop, translate, rotate, scale, shape, fillOnly, stroke, ell, arc, spline, rr, rect, noodle, quad, dot } from './toon.js';
+import { crown } from './props.js';
 
 export const PAL = {
   white: '#ffffff', mouthIn: '#4a1a2a', tongue: '#e8637a', sweat: '#bfe9ff', tear: '#8fd3ff',
@@ -292,20 +293,30 @@ export function mic(x, y, ang = 0) {
 export function rei(P) {
   const f = P.face ?? 1, t = P.t || 0, br = 1 + Math.sin(t * 2.2) * .01, tr = P.turn || 0;
   push(); translate(P.x, P.y + (P.bob || 0)); scale((P.s ?? 1) * f, (P.s ?? 1) * (P.sq ?? 1) * br); rotate(P.lean || 0);
-  for (const sx of [-1, 1]) {
+  const SACI = P.saci;
+  if (P.cape) shape(spline([[-90, -300], [90, -300], [150, -20], [0, 10], [-150, -20]]), { fill: '#b3122f', lw: 7, shade: () => fillOnly(rect(-160, -40, 320, 40), '#f4f1ea', { boil: .4 }) });
+  if (SACI) {
+    shape(noodle([0, -150], [0, -30], 0, 54, 46), { fill: PAL.skinR, lw: 7, shade: () => fillOnly(rect(14, -160, 30, 140), PAL.skinRs, { boil: .3 }) });
+    shape(spline([[-36, 0], [-30, -30], [30, -30], [50, 0]]), { fill: PAL.skinR, lw: 7 });
+    shape(spline([[-60, -200], [60, -200], [64, -120], [10, -110], [0, -130], [-10, -110], [-64, -120]]), { fill: '#d42a2a', lw: 7 });
+  } else for (const sx of [-1, 1]) {
     shape(noodle([sx * 30, -160], [sx * 34, -26], sx * -3, 50, 46), { fill: PAL.pants, lw: 7, shade: () => fillOnly(rect(sx > 0 ? 36 : 4, -170, 26, 150), PAL.pantsS, { boil: .3 }) });
     shape(spline([[sx * 34 - 42, 0], [sx * 34 - 30, -26], [sx * 34 + 30, -26], [sx * 34 + 44, 0]]), { fill: PAL.shoeR, lw: 7, shade: () => fillOnly(rect(-300, -10, 600, 14), PAL.shoeRs, { boil: .3 }) });
   }
   const arm = (sx, A) => {
     const a = A || {}, h = a.h || [sx * 96, -160];
+    if (SACI) shape(noodle([sx * 72, -296], h, a.bend ?? sx * 14, 34, 28), { fill: PAL.skinR, lw: 7 }); else
     shape(noodle([sx * 72, -296], h, a.bend ?? sx * 14, 40, 34), { fill: PAL.blazer, lw: 7, shade: () => fillOnly(rect(sx > 0 ? 40 : -200, -320, 160, 260), PAL.blazerS, { boil: .3 }) });
-    shape(ell(h[0], h[1], 18, 14, 14), { fill: PAL.shirt, lw: 6 });
+    if (!SACI) shape(ell(h[0], h[1], 18, 14, 14), { fill: PAL.shirt, lw: 6 });
     const ang = a.ang ?? (sx > 0 ? Math.PI / 2.2 : Math.PI - Math.PI / 2.2);
     hand(h[0] + sx * 6, h[1] + 14, ang, { pose: a.pose || 'open', col: PAL.skinR });
     if (a.rose) rose(h[0] + sx * 10, h[1] + 4, a.roseAng ?? -.3, .9);
     if (a.mic) mic(h[0] + sx * 10, h[1] - 6, a.micAng ?? -.4);
   };
   if (P.armLBehind) arm(-1, P.armL);
+  if (SACI) {
+    shape(spline([[-80, -308], [80, -308], [86, -200], [64, -190], [0, -186], [-64, -190], [-86, -200]]), { fill: PAL.skinR, lw: 7, shade: () => { fillOnly(rect(40, -320, 80, 140), PAL.skinRs, { boil: .3 }); stroke(quad([-30, -250], [-20, -240], [-10, -250]), 3, { line: PAL.skinRs }); stroke(quad([10, -250], [20, -240], [30, -250]), 3, { line: PAL.skinRs }); dot(0, -214, 3, PAL.skinRs); } });
+  } else {
   shape(spline([[-86, -308], [86, -308], [98, -200], [92, -128], [0, -118], [-92, -128], [-98, -200]]), {
     fill: PAL.blazer, lw: 7, shade: () => { fillOnly(rect(40 + tr * 20, -320, 80, 240), PAL.blazerS, { boil: .3 }); fillOnly([[-40, -312], [40, -312], [26, -118], [-26, -118]], PAL.shirt, { boil: .4 }); }
   });
@@ -316,11 +327,20 @@ export function rei(P) {
   // correntinha com crucifixo
   stroke(quad([-18, -306], [0, -268], [18, -306], 12), 2.5, { line: PAL.gold });
   shape(rect(-3, -270, 6, 20), { fill: PAL.gold, lw: 3 }); shape(rect(-8, -264, 16, 5), { fill: PAL.gold, lw: 3 });
+  }
   arm(1, P.armR);
   if (!P.armLBehind) arm(-1, P.armL);
   shape(rr(-24, -346, 48, 48, 12), { fill: PAL.skinR, lw: 6 });
   push(); translate(tr * 8, -410); rotate(P.headTilt || 0); scale(1.02);
   reiHead({ e: P.e, turn: tr, t, talk: P.talk, sway: P.sway });
+  if (SACI) {   // gorro vermelho + cachimbo
+    shape(spline([[-110, -110], [-60, -170], [20, -200], [110, -230], [170, -250], [130, -170], [100, -100]]), { fill: '#d42a2a', lw: 7, shade: () => fillOnly(ell(60, -150, 60, 30, 16), '#a31b1b', { boil: .3 }) });
+    push(); translate(40, 80); rotate(-.2);
+    stroke([[0, 0], [70, 6]], 9, { line: '#6b4a32' }); shape(rr(60, -36, 34, 44, 8), { fill: '#6b4a32', lw: 6 });
+    for (let k = 0; k < 2; k++) { const ph = (t * 1.2 + k * .5) % 1; shape(ell(78 + ph * 20, -50 - ph * 80, 10 + ph * 12, 8 + ph * 10, 12), { fill: '#e7e3ee', lw: 4, alpha: 1 - ph }); }
+    pop();
+  }
+  if (P.crown) crown(0, -120 - (P.crownY || 0), 1.2, P.crownRot || 0);
   pop();
   pop();
 }
