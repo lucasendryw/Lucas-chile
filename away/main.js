@@ -270,7 +270,7 @@ const SHOTS = [
     const zk = back((t - 49.55) / .35);
     if (t > 49.55) { P.puff(1500, 760, (t - 49.5) / .5); push(); translate(1500, 1000); scale(1, zk); translate(-1500, -1000);
       zeca({ x: 1500, y: 1000, s: 1.05, t: twos(t), turn: 0, jaw: (t > 50.9 && t < 51.8) ? Math.abs(Math.sin(t * 11)) * .9 : 0, wink: t > 52.0 && t < 52.2 ? 1 : 0, bob: Math.sin(t * 6 + 1) * 8, headTilt: Math.sin(t * 3 + 1) * .05, armR: { h: [130, -360 + Math.sin(t * 6) * 10], copo: 1, pose: 'fist', ang: -1.2, bend: -30, bracelet: 1 }, armL: { h: [-120, -200], pose: 'open', ang: Math.PI * .8 } }); pop(); }
-    if (t > 51.05) text('ZECA PAGODINHO', 1500, 250, { font: '400 64px Bungee', fill: '#3f7fd1', outlineW: 10, outlineCol: '#fff' });
+    if (t > 51.05) text('ZECA PAGODINHO', REELS ? 1450 : 1500, 250, { font: REELS ? '400 48px Bungee' : '400 64px Bungee', fill: '#3f7fd1', outlineW: 10, outlineCol: '#fff' });
     lincu({ x: 760, y: 1000, s: 1.05, t: twos(t), e: exprAt([[0, 'orgulho'], [50.9, 'gargalhada'], [51.7, 'orgulho']], t), talk: talk(t), bob: Math.sin(t * 6) * 8, headTilt: Math.sin(t * 3) * .06, armL: { h: [-60, -260], pose: 'fist', ang: .4, bend: 30 }, armR: { h: [90, -220], pose: 'open', ang: Math.PI * .7 + Math.sin(t * 12) * .3, bend: -30 } });
     P.cavaco(760 - 20, 1000 - 270, 1.0, -.9);
     P.notes(1100, 500, t, 5, '#b8735a');
