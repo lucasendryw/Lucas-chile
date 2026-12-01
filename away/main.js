@@ -1,7 +1,7 @@
 // main.js — "Away": cada frase da narração vira imagem na tela
 import { clamp, lerp, TAU } from '/core/lib.js';
 import * as T from './toon.js';
-import { lincu, rei, EXPR, EXPR_REI, mixExpr, hand, PAL } from './cast.js';
+import { lincu, rei, zeca, EXPR, EXPR_REI, mixExpr, hand, PAL } from './cast.js';
 import * as P from './props.js';
 const { push, pop, translate, scale, rotate, text, stroke, shape, ell, rr, dot } = T;
 
@@ -10,7 +10,7 @@ const REELS = new URLSearchParams(location.search).has('reels');
 if (REELS) { cv.width = 1080; cv.height = 1920; }
 const VW = cv.width, VH = cv.height, K = VH / 1080;
 T.init(cv);
-const NARR = 64.85, DUR = 67.6;
+const NARR = 64.85, DUR = 64.85;
 let LIP = { o: [], w: [] };
 
 // ——— utilitários de tempo ———
@@ -26,7 +26,7 @@ function exprAt(keys, t, set = EXPR) {
   return k >= 1 ? cur : mixExpr(set[keys[i - 1][1]], cur, k);
 }
 function talk(t) {
-  if (t > NARR) return 0;
+  if (t >= NARR) return 0;
   const i = Math.round(twos(t) * 24), o = LIP.o[i] || 0;
   return o < .12 ? 0 : clamp(o * .85, 0, .95);
 }
@@ -264,14 +264,17 @@ const SHOTS = [
     P.podium(760, 1000, 1.05);
   }],
   // 18 · o cara é o Zeca Pagodinho (mundo bege calmo)
-  [49.0, 52.2, 'MUNDO PAGODE · CALMARIA TOTAL', '#8a5a36', t => ({ x: 960, y: 560, z: 1, rx: 900 }), (t) => {
+  [49.0, 52.2, 'MUNDO PAGODE · CALMARIA TOTAL', '#8a5a36', t => ({ x: 1100, y: 560, z: 1, rx: t < 50.9 ? 800 : 1450 }), (t) => {
     P.pagode(t);
-    P.pagodeSet(1360, 1000, 1.1, t);
-    shape(rr(1500, 770, 200, 30, 10), { fill: '#e8e3d3', lw: 6 });
-    lincu({ x: 860, y: 1000, s: 1.05, t: twos(t), e: exprAt([[0, 'orgulho'], [50.9, 'gargalhada'], [51.7, 'orgulho']], t), talk: talk(t), bob: Math.sin(t * 6) * 8, headTilt: Math.sin(t * 3) * .06, armL: { h: [-60, -260], pose: 'fist', ang: .4, bend: 30 }, armR: { h: [90, -220], pose: 'open', ang: Math.PI * .7 + Math.sin(t * 12) * .3, bend: -30 } });
-    P.cavaco(860 - 20, 1000 - 270, 1.0, -.9);
+    P.pagodeSet(1180, 1000, 1.0, t);
+    const zk = back((t - 49.55) / .35);
+    if (t > 49.55) { P.puff(1500, 760, (t - 49.5) / .5); push(); translate(1500, 1000); scale(1, zk); translate(-1500, -1000);
+      zeca({ x: 1500, y: 1000, s: 1.05, t: twos(t), turn: -.3, e: { lid: [.45, .45], look: [-.4, 0], brow: { up: .2, ang: -.1 }, m: { o: .1 + Math.abs(Math.sin(t * 5)) * .15, w: 1.1, sm: .7, skew: .2 } }, bob: Math.sin(t * 6 + 1) * 8, headTilt: Math.sin(t * 3 + 1) * .05, armR: { h: [130, -360 + Math.sin(t * 6) * 10], copo: 1, pose: 'fist', ang: -1.2, bend: -30 }, armL: { h: [-120, -200], pose: 'open', ang: Math.PI * .8 } }); pop(); }
+    if (t > 51.05) text('ZECA PAGODINHO', 1500, 330, { font: '400 64px Bungee', fill: '#3f7fd1', outlineW: 10, outlineCol: '#fff' });
+    lincu({ x: 760, y: 1000, s: 1.05, t: twos(t), e: exprAt([[0, 'orgulho'], [50.9, 'gargalhada'], [51.7, 'orgulho']], t), talk: talk(t), bob: Math.sin(t * 6) * 8, headTilt: Math.sin(t * 3) * .06, armL: { h: [-60, -260], pose: 'fist', ang: .4, bend: 30 }, armR: { h: [90, -220], pose: 'open', ang: Math.PI * .7 + Math.sin(t * 12) * .3, bend: -30 } });
+    P.cavaco(760 - 20, 1000 - 270, 1.0, -.9);
     P.notes(1100, 500, t, 5, '#b8735a');
-    if (t > 51.1) text('SAMBA, MEU IRMÃO', 960, 200, { font: '400 54px Bungee', fill: '#fff8e6', outlineW: 10, outlineCol: '#8a5a36' });
+    if (t > 51.8) text('SAMBA, MEU IRMÃO', 960, 200, { font: '400 54px Bungee', fill: '#fff8e6', outlineW: 10, outlineCol: '#8a5a36' });
   }],
   // 19 · você já era há muito tempo (foto antiga com teia)
   [52.2, 54.5, 'MUNDO PAGODE · CALMARIA TOTAL', '#8a5a36', t => ({ x: 960, y: 540, z: 1.25, rx: 960 }), (t) => {
@@ -315,14 +318,6 @@ const SHOTS = [
     lincuAt(t, 760, 1000, 1.05, [[0, 'vergonha'], [63.3, 'olharCamera'], [64.0, 'tedio']], [[0, 'rest'], [63.9, 'wave']]);
     P.podium(760, 1000, 1.05);
   }],
-  // 23 · cartela final
-  [NARR, DUR, '', '#fff', t => ({ x: 960, y: 540, z: 1, rx: 960 }), (t) => {
-    T.bands(['#22163a', '#1d1232'], -1000, 2000);
-    P.portal(960, 540, .9 * back((t - NARR) / .35), t, 280);
-    const k = back((Math.floor((t - NARR - .25) * 12) / 12) / .3);
-    if (k > 0) { push(); translate(960, 520); scale(k); text('AWAY', 0, 0, { font: '400 220px Bungee', fill: '#fff3c4', outlineW: 18 }); pop(); }
-    if (t > NARR + .9) text('estrelando LINCU', 960, 720, { font: '800 50px "Baloo 2"', fill: '#9ff3ff' });
-  }],
 ];
 function INK_() { return T.INK; }
 
@@ -338,12 +333,6 @@ function subtitle(t) {
   const fs = REELS ? 64 : 50; g.font = `800 ${fs}px "Baloo 2"`; g.textAlign = 'center'; g.textBaseline = 'middle';
   const lines = wrap(c[2], REELS ? 900 : 1300), lh = fs * 1.12, y0 = VH - (REELS ? 360 : 70) - (lines.length - 1) * lh;
   lines.forEach((l, i) => { g.lineJoin = 'round'; g.lineWidth = 11; g.strokeStyle = '#000'; g.strokeText(l, VW / 2, y0 + i * lh); g.fillStyle = '#fff'; g.fillText(l, VW / 2, y0 + i * lh); });
-  // pílula do falante
-  const w0 = Math.max(...lines.map(l => g.measureText(l).width));
-  const px = REELS ? VW / 2 : VW / 2 - w0 / 2 - 90, py = REELS ? y0 - 70 : y0;
-  g.fillStyle = PAL.tie; g.strokeStyle = T.INK; g.lineWidth = 5;
-  g.beginPath(); g.roundRect(px - 60, py - 22, 120, 44, 22); g.fill(); g.stroke();
-  g.font = '400 24px Bungee'; g.fillStyle = '#fff'; g.fillText('AWAY', px, py + 2);
 }
 function tag(t, s) {
   if (!s[2]) return;
@@ -361,7 +350,7 @@ function render(t) {
   T.S.lwScale = 1;
   T.reset(); camera(s[4](t), t);
   s[5](t, t - s[0]);
-  if (t < NARR) { tag(t, s); subtitle(t); }
+  tag(t, s); subtitle(t);
 }
 
 // ——— eventos de som ———
@@ -382,7 +371,6 @@ add(43.95, 'gavel'); add(44.4, 'stamp');
 add(47.9, 'alarm', .6); add(49.0, 'whoosh'); add(53.6, 'creak'); add(54.05, 'thud', .6);
 for (const h of [55.75, 57.0, 58.1]) { add(h - .35, 'swish', .7); add(h, 'shatter'); }
 add(59.0, 'whoosh'); add(60.2, 'pop', .6);
-add(NARR, 'portal'); add(NARR + .25, 'sting', .6);
 
 window.render = render; window.DUR = DUR; window.EV = EV; window.SUBS = SUBS;
 window.SHOTS = SHOTS.map(s => ({ t0: s[0], t1: s[1] }));

@@ -153,7 +153,8 @@ export function lincuHead(H) {
   for (const [i, sx] of [[0, -1], [1, 1]]) {
     const sc = (sx > 0) === (tr >= 0) ? near : far, ex = ox + sx * eyeX * (1 - Math.abs(tr) * .15);
     if (!E.closed) stroke(arc(ex, eyeY + 30, 22 * sc, 10, Math.PI * .15, Math.PI * .85, 10), 3.5, { line: PAL.skinLs });  // olheira
-    eye(ex, eyeY, 26 * sc, 31, { lid: lid[i] + (i ? tw : 0), lower: lower[i], look: E.look || [0, 0], pupil: E.pupil ?? 3.2, skin: PAL.skinL, closed: E.closed, jit: E.jit, t });
+    const lk = E.look || [0, 0], look = i ? [clamp(lk[0] * .25 + .85, -1, 1.05), lk[1] * .6 - .1] : lk;   // olho esquerdo dele: torto pra fora
+    eye(ex, eyeY, 26 * sc, 31, { lid: lid[i] + (i ? tw : 0), lower: lower[i], look, pupil: E.pupil ?? 3.2, skin: PAL.skinL, closed: E.closed, jit: E.jit, t });
     brow(ex, eyeY - 44, 52 * sc, sx, E.brow || {}, 6);
   }
   // —— nariz ——
@@ -354,3 +355,71 @@ export const EXPR_REI = {
   sorrisao: { closed: 1, brow: { up: .5, ang: -.2 }, m: { o: .5, w: 1.3, sm: 1.1 } },
   confuso: { lid: [.1, .3], look: [.6, -.6], brow: { up: .5, tilt: 1 }, m: { o: 0, w: .6, sm: -.1, skew: .8 }, q: 1 },
 };
+
+// ——————————————————————— ZECA (sambista, caricatura) ———————————————————————
+export const PALZ = { skin: '#b67a52', skinS: '#97603d', hair: '#2a211c', hairG: '#8a837c', hat: '#efe1b4', hatS: '#d2c08a', band: '#2a2230', shirt: '#3fb08a', shirtS: '#2f8c6d', pants: '#f1eee6', pantsS: '#d3cfc6' };
+export function zecaHead(H) {
+  const E = H.e || EXPR.neutro, t = H.t || 0, ox = (H.turn || 0) * 22;
+  for (const sx of [-1, 1]) shape(ell(sx * 92 + ox * .5, 14, 16, 24, 16), { fill: PALZ.skin, lw: 6 });
+  // rosto redondo e bochechudo
+  shape(spline([[0, -100], [66, -92], [98, -30], [100, 50], [70, 108], [0, 122], [-70, 108], [-100, 50], [-98, -30], [-66, -92]]), {
+    fill: PALZ.skin, lw: 7, shade: () => {
+      fillOnly(ell(74 + ox, 30, 40, 120, 24), PALZ.skinS, { boil: .3 });
+      for (const sx of [-1, 1]) fillOnly(ell(ox + sx * 52, 46, 24, 16, 16), '#9a5a3e', { boil: .3, alpha: .7 });
+            for (let i = 0; i < 30; i++) { const a = Math.PI * (.12 + .76 * ((i * .618) % 1)), r = 74 + (i * 13 % 26); dot(ox * .8 + Math.cos(a) * r * .85, 52 + Math.sin(a) * r * .55, 1.6, PALZ.skinS); }
+    }
+  });
+  const eyeY = -6, eyeX = 30;
+  const lid = E.lid || [0, 0], lower = E.lower || [0, 0];
+  for (const [i, sx] of [[0, -1], [1, 1]]) {
+    const ex = ox + sx * eyeX;
+    eye(ex, eyeY, 22, 22, { lid: lid[i] * .7 + .2, lower: lower[i] + .2, look: E.look || [0, 0], pupil: E.pupil ?? 3.4, skin: PALZ.skin, closed: E.closed, jit: E.jit, t });
+    stroke(arc(ex, eyeY + 26, 18, 8, Math.PI * .15, Math.PI * .85, 8), 3, { line: PALZ.skinS });
+    brow(ex, eyeY - 36, 46, sx, E.brow || {}, 5.5, PALZ.hair);
+  }
+  shape(spline([[ox * 1.3 - 12, 6], [ox * 1.3 + 12, 6], [ox * 1.3 + 30, 34], [ox * 1.3 + 16, 50], [ox * 1.3, 46], [ox * 1.3 - 16, 50], [ox * 1.3 - 30, 34]]), { fill: '#a86d48', lw: 6, shade: () => fillOnly(ell(ox * 1.3 + 16, 34, 12, 14, 12), PALZ.skinS, { boil: .3 }) });
+  const m = { ...(E.m || {}) }; if (H.talk) m.o = Math.max(m.o || 0, H.talk);
+  mouth(ox * 1.2, 80, 56, m);
+  // cabelo curto, escuro com grisalho nas laterais
+  shape(spline([[-98, -40], [-100, -84], [-70, -118], [-20, -132], [30, -130], [76, -114], [100, -80], [98, -40], [80, -86], [40, -104], [0, -108], [-44, -102], [-82, -84]]), { fill: PALZ.hair, lw: 6, shade: () => { for (const sx of [-1, 1]) fillOnly(ell(sx * 90, -60, 16, 30, 12), PALZ.hairG, { boil: .3 }); } });
+  stroke(quad([ox * 1.2 - 40, 112], [ox * 1.2, 128], [ox * 1.2 + 40, 112]), 3, { line: PALZ.skinS });   // papada
+  for (const sx of [-1, 1]) stroke(quad([ox + sx * 46, 40], [ox + sx * 62, 70], [ox + sx * 56, 96]), 3, { line: PALZ.skinS });   // bigode chinês (rugas)
+  extras(E, t, 100, eyeY, eyeX);
+}
+export function copo(x, y, s = 1, rot = 0) {
+  push(); translate(x, y); rotate(rot); scale(s);
+  shape([[-26, -80], [26, -80], [20, 0], [-20, 0]], { fill: '#f2b632', lw: 6, shade: () => { fillOnly(rect(-30, -90, 60, 22), '#ffffff', { boil: .4 }); dot(-6, -40, 4, '#ffe08a'); dot(8, -24, 3, '#ffe08a'); } });
+  pop();
+}
+export function zeca(P) {
+  const f = P.face ?? 1, t = P.t || 0, br = 1 + Math.sin(t * 2.3) * .012, tr = P.turn || 0;
+  push(); translate(P.x, P.y + (P.bob || 0)); scale((P.s ?? 1) * f, (P.s ?? 1) * (P.sq ?? 1) * br); rotate(P.lean || 0);
+  for (const sx of [-1, 1]) {
+    shape(noodle([sx * 34, -150], [sx * 36, -26], sx * -3, 54, 48), { fill: PALZ.pants, lw: 7, shade: () => fillOnly(rect(sx > 0 ? 36 : 4, -160, 28, 140), PALZ.pantsS, { boil: .3 }) });
+    shape(spline([[sx * 36 - 40, 0], [sx * 36 - 30, -18], [sx * 36 + 30, -18], [sx * 36 + 42, 0]]), { fill: '#7a5a3a', lw: 6 });
+  }
+  const arm = (sx, A) => {
+    const a = A || {}, h = a.h || [sx * 110, -170];
+    shape(noodle([sx * 84, -290], h, a.bend ?? sx * 14, 42, 36), { fill: PALZ.skin, lw: 7 });
+    shape(noodle([sx * 84, -290], [lerp(sx * 84, h[0], .4), lerp(-290, h[1], .4)], 0, 52, 46), { fill: PALZ.shirt, lw: 7 });
+    const ang = a.ang ?? (sx > 0 ? Math.PI / 2.2 : Math.PI - Math.PI / 2.2);
+    if (a.copo) copo(h[0] + sx * 8, h[1] + 10, 1, a.copoRot || 0);
+    hand(h[0] + sx * 6, h[1] + 14, ang, { pose: a.pose || 'open', col: PALZ.skin });
+  };
+  // barriga + camisa florida
+  shape(spline([[-92, -300], [92, -300], [118, -200], [110, -120], [0, -100], [-110, -120], [-118, -200]]), {
+    fill: PALZ.shirt, lw: 7, shade: () => {
+      fillOnly(rect(50 + tr * 20, -320, 90, 240), PALZ.shirtS, { boil: .3 });
+      fillOnly([[-26, -304], [26, -304], [8, -230], [-8, -230]], PALZ.skin, { boil: .4 });
+      for (let k = 0; k < 3; k++) dot(4, -210 + k * 40, 4, '#f3eee0');
+    }
+  });
+  shape([[-34, -304], [0, -270], [-20, -250], [-46, -290]], { fill: PALZ.shirt, lw: 5 });
+  shape([[34, -304], [0, -270], [20, -250], [46, -290]], { fill: PALZ.shirt, lw: 5 });
+  arm(1, P.armR); arm(-1, P.armL);
+  shape(rr(-28, -340, 56, 50, 14), { fill: PALZ.skin, lw: 6 });
+  push(); translate(tr * 8, -405); rotate(P.headTilt || 0);
+  zecaHead({ e: P.e, turn: tr, t, talk: P.talk });
+  pop();
+  pop();
+}

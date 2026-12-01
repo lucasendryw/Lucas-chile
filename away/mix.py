@@ -86,11 +86,22 @@ for e in ev['ev']:
 # voz: leve compressão + equalização mínima; efeitos ~ −10 dB abaixo da voz
 v = np.zeros(N); v[:len(voice)] = voice
 rmsv = np.sqrt(np.mean(voice[np.abs(voice) > .01] ** 2))
-fx *= rmsv * .45 / (np.sqrt(np.mean(fx[np.abs(fx) > 1e-3] ** 2)) + 1e-9)
+fx *= rmsv * .35 / (np.sqrt(np.mean(fx[np.abs(fx) > 1e-3] ** 2)) + 1e-9)
+# ducking: quando o narrador fala, os efeitos abaixam ~14 dB (ataque 20 ms, soltura 350 ms)
+hop = SR // 100
+fr = np.sqrt(np.convolve(v ** 2, np.ones(hop) / hop, 'same'))[::hop]
+act = (20 * np.log10(fr + 1e-6) > 20 * np.log10(rmsv) - 18).astype(float)
+g = np.empty_like(act); cur = 0.
+for i, a_ in enumerate(act):
+    k = .4 if a_ > cur else 1 - np.exp(-1 / 35)
+    cur += (a_ - cur) * k; g[i] = cur
+duck = 1 - .8 * np.interp(np.arange(N), np.arange(len(g)) * hop, g)
+fx *= duck
+print('ducking: efeitos abaixados em', round(float(np.mean(act)) * 100), '% do tempo')
 # room tone (zumbido de lâmpada) muito baixo
 t = np.arange(N) / SR
 room = (np.sin(2 * np.pi * 120 * t) * .002 + lp(rng.standard_normal(N) * .004, .02))
-mix = v + fx + room
+mix = v * 1.12 + fx + room
 mix /= max(1, np.max(np.abs(mix)) / .95)
 os.makedirs(f'{HERE}/out', exist_ok=True)
 sf.write(f'{HERE}/out/mix.wav', np.stack([mix, mix], 1), SR, subtype='PCM_24')
