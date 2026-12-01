@@ -129,6 +129,7 @@ const lerpCam = (a, b, k) => ({ x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), z: l
 const BOARD = [{ s: 'DIREITO PENAL', x: 760, y: 230, font: '800 64px "Baloo 2"' }, { s: 'Prof. Away', x: 760, y: 310, font: '800 40px "Baloo 2"', col: 'rgba(255,255,255,.6)' }];
 const PX = 640, PY = 1000, PS = 1.05;      // professor na frente do quadro
 const BX = 1300;                            // aluno de boné em pé ao lado
+const SLAP = 32.555;                        // estalo do tapa na narração
 
 // ——— cenas: [t0, t1, tag, cam(t), draw(t, u)] ———
 const SHOTS = [
@@ -184,7 +185,7 @@ const SHOTS = [
     if (t > 21.9) text('HAHAHA', BX, 330, { font: '400 50px Bungee', fill: '#ffe27a', outlineW: 9 });
   }],
   // 7 · todo mundo vem na aula... bom advogado, boa empresária
-  [23.0, 33.6, 'SALA 101 · DIREITO PENAL', t => ({ x: 960, y: 540, z: 1 + (t - 23) * .01, rx: pan([[0, 960], [27.0, 1300], [29.4, 760]], t) }), t => {
+  [23.0, 31.4, 'SALA 101 · DIREITO PENAL', t => ({ x: 960, y: 540, z: 1 + (t - 23) * .01, rx: pan([[0, 960], [27.0, 1300], [29.4, 760]], t) }), t => {
     sala(t, { bone: false, look: [0, -.4], alunaE: t > 29.9 ? EXPR.orgulho : EXPR.neutro });
     // todo mundo escrevendo: lápis mexendo
     for (const [x, y, s] of [[260, 880, 1], [1300, 880, 1], [300, 625, .72], [700, 625, .72], [1600, 625, .72]]) { push(); translate(x + 40 * s + Math.sin(t * 16 + x) * 8 * s, y - 20 * s); rotate(.6); shape(rr(-6, -50, 12, 60, 4), { fill: '#f5d65b', lw: 4 }); pop(); }
@@ -198,6 +199,24 @@ const SHOTS = [
       shape(rr(60, 40, 70, 54, 8), { fill: '#7a4c2c', lw: 4 }); text('$', 95, 70, { font: '400 30px Bungee', fill: '#f0c43c' });
       text('EMPRESÁRIA', 0, -96, { font: '400 28px Bungee', fill: '#1f2a44' });
     });
+  }],
+  // 7b · "na minha aula, porra": tapa no peito do aluno (som do tapa em 32,55 s) e puxa a camiseta
+  [31.4, 33.6, 'SALA 101 · DIREITO PENAL', t => ({ x: 1060, y: 520, z: 1.15, rx: 1080, shake: shakeAt([SLAP], 20, .3) }), t => {
+    A.quadro(t, BOARD);
+    const sx = 1200, px = 880, chest = [sx - 60, PY - 300];
+    const wind = c01((t - 32.15) / .35), hit = t >= SLAP, pull = easeOut((t - 32.75) / .35);
+    let armR;
+    if (!hit) armR = { h: [lerp(120, 40, wind), lerp(-300, -470, wind)], pose: 'open', ang: lerp(-.6, -2.0, wind), bend: -30 };
+    else if (t < 32.75) armR = { h: [(chest[0] - px) / PS, (chest[1] - PY) / PS], pose: 'open', ang: 0, bend: -20 };
+    else armR = { h: [lerp((chest[0] - px) / PS, 150, pull), (chest[1] - PY) / PS], pose: 'fist', ang: 0, bend: -20 };
+    const fist = [px + armR.h[0] * PS, PY + armR.h[1] * PS];
+    // aluno: tranco no tapa, depois puxado pela camiseta
+    const jolt = hit ? Math.exp(-(t - SLAP) * 10) : 0;
+    A.standing({ x: sx + jolt * 30 - pull * 40, y: PY, s: 1, face: -1, t: twos(t), lean: -jolt * .12 + pull * .1, e: hit ? (t < 32.8 ? EXPR.choque : EXPR.vergonha) : EXPR.orgulho, cap: 1 });
+    // camiseta esticada da barriga até o punho do professor
+    if (t > 32.75) { const base = [sx - 40 * pull - 50, PY - 300]; shape([[base[0] + 10, base[1] - 50], [fist[0] + 8, fist[1] - 14], [fist[0] + 8, fist[1] + 14], [base[0] + 10, base[1] + 60]], { fill: A.PA.tee, lw: 6 }); for (const dy of [-20, 10, 36]) stroke([[base[0] + 4, base[1] + dy], [fist[0] - 10, fist[1] + dy * .2]], 3, { line: '#3a3742' }); }
+    prof(t, px, PY, PS, [[0, 'raiva'], [SLAP, 'objecao'], [33.0, 'raiva']], null, { turn: .3, ...ARMS.livro, armR });
+    if (hit && t < 33.3) { const k = c01((t - SLAP) / .25); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; stroke([[chest[0] + Math.cos(a) * (40 + k * 30), chest[1] + Math.sin(a) * (40 + k * 30)], [chest[0] + Math.cos(a) * (80 + k * 50), chest[1] + Math.sin(a) * (80 + k * 50)]], 7, { line: '#ffe27a', alpha: 1 - k * .5 }); } push(); translate(chest[0] + (REELS ? 130 : 260), chest[1] + (REELS ? -140 : 20)); scale(back(k * 1.3)); rotate(.12); text('PÁ!', 0, 0, { font: '800 140px "Baloo 2"', fill: '#ffe27a', outlineW: 14 }); pop(); }
   }],
   // 8 · tem que ser direito
   [33.6, 35.35, 'SALA 101 · DIREITO PENAL', t => ({ x: 900, y: 420, z: 1.3, rx: 900 }), t => {
@@ -357,7 +376,7 @@ add(2.1, 'sting', .5); add(3.45, 'whoosh'); add(3.9, 'pop'); add(4.6, 'boing', .
 add(8.2, 'whoosh'); add(8.4, 'plane'); add(9.3, 'pop');
 add(10.95, 'whoosh', .6); add(14.2, 'pop'); add(14.6, 'creak', .5); add(16.0, 'whoosh', .6);
 for (let i = 0; i < 6; i++) add(16.1 + i * .35, 'step', .6);
-add(21.9, 'boing', .5); add(27.4, 'pop'); add(29.7, 'pop'); add(33.8, 'chalk');
+add(21.9, 'boing', .5); add(27.4, 'pop'); add(29.7, 'pop'); add(31.4, 'whoosh', .6); add(32.2, 'swish', .5); add(33.8, 'chalk');
 add(36.3, 'sting', .6); add(36.9, 'swish', .6); add(37.3, 'ding');
 add(38.6, 'slip', .3); add(42.6, 'siren', .7); add(42.85, 'slam'); add(42.9, 'stamp', .8);
 for (let i = 0; i < 4; i++) add(46.5 + i * .35, 'step', .5);

@@ -79,7 +79,7 @@ export function crossedArms(x, y, s, sk, sleeve) {
 // P: {x,y,s,face, walk (fase), e, talk, t, cap, shine, headDown 0..1, armL/armR {h, pose, ang}, holdCap}
 export function standing(P) {
   const f = P.face ?? 1, t = P.t || 0, wk = P.walk;
-  push(); translate(P.x, P.y + (wk != null ? -Math.abs(Math.sin(wk)) * 10 : 0)); scale((P.s ?? 1) * f, P.s ?? 1);
+  push(); translate(P.x, P.y + (wk != null ? -Math.abs(Math.sin(wk)) * 10 : 0)); rotate(P.lean || 0); scale((P.s ?? 1) * f, P.s ?? 1);
   for (const sx of [-1, 1]) {
     const sw = wk != null ? Math.sin(wk + (sx > 0 ? 0 : Math.PI)) * 34 : 0;
     shape(noodle([sx * 28, -180], [sx * 30 + sw, -26], sx * -4, 48, 42), { fill: PA.jeans, lw: 7, shade: () => fillOnly(rect(sx > 0 ? 34 : 4, -190, 24, 170), PA.jeansS, { boil: .3 }) });
