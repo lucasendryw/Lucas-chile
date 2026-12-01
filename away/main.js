@@ -1,7 +1,7 @@
 // main.js — "Away": cada frase da narração vira imagem na tela
 import { clamp, lerp, TAU } from '/core/lib.js';
 import * as T from './toon.js';
-import { lincu, rei, zeca, EXPR, EXPR_REI, mixExpr, hand, PAL } from './cast.js';
+import { lincu, rei, zeca, loadZeca, EXPR, EXPR_REI, mixExpr, hand, PAL } from './cast.js';
 import * as P from './props.js';
 const { push, pop, translate, scale, rotate, text, stroke, shape, ell, rr, dot } = T;
 
@@ -269,12 +269,12 @@ const SHOTS = [
     P.pagodeSet(1180, 1000, 1.0, t);
     const zk = back((t - 49.55) / .35);
     if (t > 49.55) { P.puff(1500, 760, (t - 49.5) / .5); push(); translate(1500, 1000); scale(1, zk); translate(-1500, -1000);
-      zeca({ x: 1500, y: 1000, s: 1.05, t: twos(t), turn: -.3, e: { lid: [.22, .22], look: [-.3, 0], brow: {}, m: { o: .1, w: 1, sm: .35, skew: .05 } }, bob: Math.sin(t * 6 + 1) * 8, headTilt: Math.sin(t * 3 + 1) * .05, armR: { h: [130, -360 + Math.sin(t * 6) * 10], copo: 1, pose: 'fist', ang: -1.2, bend: -30 }, armL: { h: [-120, -200], pose: 'open', ang: Math.PI * .8 } }); pop(); }
+      zeca({ x: 1500, y: 1000, s: 1.05, t: twos(t), turn: 0, jaw: (t > 50.9 && t < 51.8) ? Math.abs(Math.sin(t * 11)) * .9 : 0, wink: t > 52.0 && t < 52.2 ? 1 : 0, bob: Math.sin(t * 6 + 1) * 8, headTilt: Math.sin(t * 3 + 1) * .05, armR: { h: [130, -360 + Math.sin(t * 6) * 10], copo: 1, pose: 'fist', ang: -1.2, bend: -30, bracelet: 1 }, armL: { h: [-120, -200], pose: 'open', ang: Math.PI * .8 } }); pop(); }
     if (t > 51.05) text('ZECA PAGODINHO', 1500, 250, { font: '400 64px Bungee', fill: '#3f7fd1', outlineW: 10, outlineCol: '#fff' });
     lincu({ x: 760, y: 1000, s: 1.05, t: twos(t), e: exprAt([[0, 'orgulho'], [50.9, 'gargalhada'], [51.7, 'orgulho']], t), talk: talk(t), bob: Math.sin(t * 6) * 8, headTilt: Math.sin(t * 3) * .06, armL: { h: [-60, -260], pose: 'fist', ang: .4, bend: 30 }, armR: { h: [90, -220], pose: 'open', ang: Math.PI * .7 + Math.sin(t * 12) * .3, bend: -30 } });
     P.cavaco(760 - 20, 1000 - 270, 1.0, -.9);
     P.notes(1100, 500, t, 5, '#b8735a');
-    if (t > 51.8) text('SAMBA, MEU IRMÃO', 960, 200, { font: '400 54px Bungee', fill: '#fff8e6', outlineW: 10, outlineCol: '#8a5a36' });
+    if (t > 51.8) text('SAMBA, MEU IRMÃO', 640, 200, { font: '400 54px Bungee', fill: '#fff8e6', outlineW: 10, outlineCol: '#8a5a36' });
   }],
   // 19 · você já era há muito tempo (foto antiga com teia)
   [52.2, 54.5, 'MUNDO PAGODE · CALMARIA TOTAL', '#8a5a36', t => ({ x: 960, y: 540, z: 1.25, rx: 960 }), (t) => {
@@ -374,4 +374,4 @@ add(59.0, 'whoosh'); add(60.2, 'pop', .6);
 
 window.render = render; window.DUR = DUR; window.EV = EV; window.SUBS = SUBS;
 window.SHOTS = SHOTS.map(s => ({ t0: s[0], t1: s[1] }));
-Promise.all([fetch('lip.json').then(r => r.json()).then(j => { LIP = j; }), document.fonts.load('800 20px "Baloo 2"'), document.fonts.load('20px Bungee'), document.fonts.load('20px VT323')]).then(() => { window.READY = true; });
+Promise.all([loadZeca(), fetch('lip.json').then(r => r.json()).then(j => { LIP = j; }), document.fonts.load('800 20px "Baloo 2"'), document.fonts.load('20px Bungee'), document.fonts.load('20px VT323')]).then(() => { window.READY = true; });
