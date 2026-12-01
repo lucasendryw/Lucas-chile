@@ -3,7 +3,10 @@ import { clamp, lerp, TAU } from '/core/lib.js';
 import * as T from './toon.js';
 import { lincu, rei, zeca, loadZeca, EXPR, EXPR_REI, mixExpr, hand, PAL } from './cast.js';
 import * as P from './props.js';
-const { push, pop, translate, scale, rotate, text, stroke, shape, ell, rr, dot } = T;
+const { push, pop, translate, scale, rotate, stroke, shape, ell, rr, dot } = T;
+const text = (s, x, y, o = {}) => T.text(s, x, y, REELS && o.font ? { ...o, font: o.font.replace(/(\d+)px/, (_, n) => Math.round(n * .72) + 'px') } : o);
+// Reels: a câmera desliza até quem está entrando (cada chave começa uma transição de .45 s)
+function pan(keys, t) { let x = keys[0][1]; for (let i = 1; i < keys.length; i++) { const u = clamp((t - keys[i][0]) / .45, 0, 1); x = lerp(x, keys[i][1], u * u * (3 - 2 * u)); } return x; }
 
 const cv = document.getElementById('c');
 const REELS = new URLSearchParams(location.search).has('reels');
@@ -186,7 +189,7 @@ const SHOTS = [
     if (t > 24.0) text('SACI BRANCO', 1300, 260, { font: '400 72px Bungee', fill: '#fff', outlineW: 12, rot: -.05 });
   }],
   // 10 · próximo show: Emília
-  [25.3, 27.65, 'PRÓXIMO SHOW', '#ffe27a', t => ({ x: 960, y: 560, z: 1, rx: 1000 }), (t) => {
+  [25.3, 27.65, 'PRÓXIMO SHOW', '#ffe27a', t => ({ x: 960, y: 560, z: 1, rx: pan([[0, 960], [26.9, 1440]], t) }), (t) => {
     P.palco(t);
     rei({ x: 960, y: 1000 - Math.abs(Math.sin(t * 9)) * 30, s: .95, t: twos(t), e: EXPR_REI.cantando, saci: 1, armR: { h: [130, -330], mic: true, pose: 'fist', ang: 1.5, bend: -20 }, talk: .3 + .3 * Math.abs(Math.sin(t * 9)) });
     P.notes(900, 430, t, 4, '#ffe27a');
@@ -195,7 +198,7 @@ const SHOTS = [
     if (t > 27.2) text('EMÍLIA', 1460, 640, { font: '400 46px Bungee', fill: '#f2a23a', outlineW: 9 });
   }],
   // 11 · Cuca e Visconde
-  [27.65, 30.8, 'PRÓXIMO SHOW', '#ffe27a', t => ({ x: 960, y: 560, z: 1, rx: 960 }), (t) => {
+  [27.65, 30.8, 'PRÓXIMO SHOW', '#ffe27a', t => ({ x: 960, y: 560, z: 1, rx: pan([[0, 1440], [27.66, 960], [28.35, 420], [29.15, 660], [30.2, 960]], t) }), (t) => {
     P.palco(t);
     rei({ x: 960, y: 1000, s: .95, t: twos(t), e: exprAt([[0, 'cantando'], [28.6, 'ofendido']], t, EXPR_REI), saci: 1, armR: { h: [130, -330], mic: true, pose: 'fist', ang: 1.5, bend: -20 }, talk: t < 28.6 ? .3 + .3 * Math.abs(Math.sin(t * 9)) : 0 });
     P.emilia(1460, 1000, .95, t, { wave: Math.abs(Math.sin(t * 8)) });
@@ -204,7 +207,7 @@ const SHOTS = [
     if (t > 29.3) { P.visconde(lerp(420, 640, c01((t - 29.3) / .4)), 1000 - Math.sin(c01((t - 29.3) / .4) * Math.PI) * 160, .95, t); text('VISCONDE', 640, 560, { font: '400 40px Bungee', fill: '#f2cf55', outlineW: 9 }); }
   }],
   // 12 · Tia Anastácia e as comidas
-  [30.8, 34.35, 'PRÓXIMO SHOW', '#ffe27a', t => ({ x: 960, y: 560, z: 1, rx: 1100 }), (t) => {
+  [30.8, 34.35, 'PRÓXIMO SHOW', '#ffe27a', t => ({ x: 960, y: 560, z: 1, rx: pan([[0, 960], [31.5, 1260], [32.7, 1110]], t) }), (t) => {
     P.palco(t);
     const eat = t > 33.0, cheeks = eat ? c01((t - 33.1) / .3) : 0;
     rei({ x: 960, y: 1000, s: .95, t: twos(t), e: eat ? { ...EXPR_REI.sorrisao, m: { o: .1 + Math.abs(Math.sin(t * 14)) * .25, w: .8, sm: .6 }, blush: cheeks } : EXPR_REI.ofendido, saci: 1, armR: { h: [130, -330], mic: true, pose: 'fist', ang: 1.5, bend: -20 } });
@@ -227,7 +230,7 @@ const SHOTS = [
     if (t > 35.2 && t < 36.6) P.vinyl(1250, 470, .9 * back((t - 35.2) / .3), t);
   }],
   // 14 · obrigado a ficar ouvindo só isso
-  [37.6, 40.0, 'SALA DE ESPERA ETERNA', '#e8e3d3', t => ({ x: 960, y: 560, z: 1 + (t - 37.6) * .06, rx: 830 }), (t) => {
+  [37.6, 40.0, 'SALA DE ESPERA ETERNA', '#e8e3d3', t => ({ x: 960, y: 560, z: 1 + (t - 37.6) * .06, rx: pan([[0, 1400], [38.55, 830]], t) }), (t) => {
     P.sala(t);
     P.chair(820, 1010, 1.1);
     lincu({ x: 820, y: 900, s: 1.05, t: twos(t), e: exprAt([[0, 'tedio'], [38.8, 'choro']], t), talk: talk(t), armL: { h: [-90, -200], pose: 'fist', ang: Math.PI * .2, bend: 20 }, armR: { h: [90, -200], pose: 'fist', ang: Math.PI * .8, bend: -20 } });
@@ -238,7 +241,7 @@ const SHOTS = [
     for (const sx of [-1, 1]) { const ph = (t * 3) % 1; stroke(T.arc(1420 + sx * 200, 790, 40 + ph * 60, 60 + ph * 70, sx > 0 ? -.6 : Math.PI - .6, sx > 0 ? .6 : Math.PI + .6, 10), 6, { alpha: 1 - ph }); }
   }],
   // 15 · musiquinha de mela-cueca
-  [40.0, 42.65, 'VARAL DO MELA-CUECA', '#ffd36b', t => ({ x: 960, y: 560, z: 1, rx: 1150 }), (t) => {
+  [40.0, 42.65, 'VARAL DO MELA-CUECA', '#ffd36b', t => ({ x: 960, y: 560, z: 1, rx: pan([[0, 1260], [40.9, 640]], t) }), (t) => {
     T.bands(['#f7c9dc', '#f3b6cf', '#eea3c2'], -400, 800); T.bands(['#c98aa7', '#b97a97'], 800, 1400);
     stroke([[-300, 330], [2300, 380]], 6);
     for (let i = 0; i < 3; i++) P.cueca(1000 + i * 260, 350 + i * 10, 1.1, t, i);
@@ -246,7 +249,7 @@ const SHOTS = [
     lincu({ x: 520, y: 1000, s: 1.05, t: twos(t), turn: .4, e: exprAt([[0, 'nojo'], [41.6, 'raiva']], t), talk: talk(t), ...ARMS.point });
   }],
   // 16 · quem tem que banir sou eu (martelo + carimbo)
-  [42.65, 45.9, 'TRIBUNAL INTERGALÁCTICO · 31/DEZ', '#1f5c3a', t => ({ x: 960, y: 560, z: 1, rx: 950, shake: shakeAt([43.95, 44.45], 16) }), (t) => {
+  [42.65, 45.9, 'TRIBUNAL INTERGALÁCTICO · 31/DEZ', '#1f5c3a', t => ({ x: 960, y: 560, z: 1, rx: pan([[0, 800], [44.05, 1300], [45.05, 760]], t), shake: shakeAt([43.95, 44.45], 16) }), (t) => {
     P.tribunal(t);
     P.radio(1350, 980, 1.1, t, { blast: t < 44.4 ? 1 : 0 });
     if (t < 44.4) P.notes(1350, 760, t, 4);
@@ -257,7 +260,7 @@ const SHOTS = [
     P.podium(700, 1000, 1.05);
   }],
   // 17 · acaba essa chatice, morô?
-  [45.9, 49.0, 'TRIBUNAL INTERGALÁCTICO · 31/DEZ', '#1f5c3a', t => ({ x: 960, y: 560, z: 1 + (t - 45.9) * .05, rx: 880 }), (t) => {
+  [45.9, 49.0, 'TRIBUNAL INTERGALÁCTICO · 31/DEZ', '#1f5c3a', t => ({ x: 960, y: 560, z: 1 + (t - 45.9) * .05, rx: pan([[0, 1360], [47.0, 800]], t) }), (t) => {
     P.tribunal(t);
     P.meter(1400, 430, 1.3, c01((t - 45.95) / 1.9) * 1.08, t);
     lincuAt(t, 760, 1000, 1.05, [[0, 'tedio'], [46.9, 'sono'], [48.05, 'desconfiado'], [48.4, 'olharCamera']], [[0, 'rest'], [48.05, 'shrug']], { headTilt: t > 46.9 && t < 48 ? .18 : 0 });
@@ -288,7 +291,7 @@ const SHOTS = [
     if (t > 52.9) P.stamp(960, 760, .8, .14, 'JÁ ERA');
   }],
   // 20 · vou apedrejar essa música
-  [54.5, 59.0, 'TRIBUNAL INTERGALÁCTICO · 31/DEZ', '#1f5c3a', t => ({ x: 960, y: 560, z: 1, rx: 900, shake: shakeAt([55.75, 57.0, 58.1], 10) }), (t) => {
+  [54.5, 59.0, 'TRIBUNAL INTERGALÁCTICO · 31/DEZ', '#1f5c3a', t => ({ x: 960, y: 560, z: 1, rx: 1080, shake: shakeAt([55.75, 57.0, 58.1], 10) }), (t) => {
     P.tribunal(t);
     for (let i = 0; i < 6; i++) P.stone(470 + (i % 3) * 40, 990 - Math.floor(i / 3) * 34, 22, i);
     const hits = [55.75, 57.0, 58.1];
@@ -305,7 +308,7 @@ const SHOTS = [
     if (t > 57.8) text('APEDREJAR!', 1300, 140, { font: '400 76px Bungee', fill: '#d1263a', outlineW: 12 });
   }],
   // 21 · valeu, vozinha de veludo
-  [59.0, 61.7, 'TRIBUNAL INTERGALÁCTICO · 31/DEZ', '#1f5c3a', t => ({ x: 1000, y: 560, z: 1, rx: 1200 }), (t) => {
+  [59.0, 61.7, 'TRIBUNAL INTERGALÁCTICO · 31/DEZ', '#1f5c3a', t => ({ x: 1000, y: 560, z: 1, rx: pan([[0, 640], [59.9, 1380]], t) }), (t) => {
     P.tribunal(t);
     rei({ x: 1380, y: 1000, s: .95, t: twos(t), e: EXPR_REI.cantando, armR: { h: [130, -330], mic: true, pose: 'fist', ang: 1.5, bend: -20 }, armL: { h: [-80, -240], rose: true, pose: 'fist', ang: 1.8, bend: -30 }, talk: .3 + .3 * Math.abs(Math.sin(t * 7)) });
     if (t > 60.2) P.velvet(1400, 300, back((t - 60.2) / .35), t);
