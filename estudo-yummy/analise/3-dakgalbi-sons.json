@@ -1,0 +1,317 @@
+{
+ "eventos": [
+  {
+   "t": 0.19,
+   "dur": 0.09,
+   "tipo": "impacto médio (pancada, splash curto)",
+   "centroide": 1443,
+   "planura": 0.21,
+   "nivel_db": -12.9
+  },
+  {
+   "t": 0.4,
+   "dur": 0.08,
+   "tipo": "impacto médio (pancada, splash curto)",
+   "centroide": 1521,
+   "planura": 0.42,
+   "nivel_db": -16.9
+  },
+  {
+   "t": 0.58,
+   "dur": 0.07,
+   "tipo": "estalo/clique agudo (crocante, vidro, brilho)",
+   "centroide": 2577,
+   "planura": 0.69,
+   "nivel_db": -22.4
+  },
+  {
+   "t": 0.71,
+   "dur": 0.09,
+   "tipo": "estalo/clique agudo (crocante, vidro, brilho)",
+   "centroide": 2593,
+   "planura": 0.7,
+   "nivel_db": -21.9
+  },
+  {
+   "t": 0.82,
+   "dur": 0.1,
+   "tipo": "impacto médio (pancada, splash curto)",
+   "centroide": 1589,
+   "planura": 0.29,
+   "nivel_db": -14.9
+  },
+  {
+   "t": 0.99,
+   "dur": 0.66,
+   "tipo": "chiado contínuo (fritura/vapor/areia)",
+   "centroide": 1674,
+   "planura": 0.37,
+   "nivel_db": -12.3
+  },
+  {
+   "t": 2.13,
+   "dur": 0.09,
+   "tipo": "estalo/clique agudo (crocante, vidro, brilho)",
+   "centroide": 2538,
+   "planura": 0.66,
+   "nivel_db": -21.8
+  },
+  {
+   "t": 2.44,
+   "dur": 0.61,
+   "tipo": "chiado contínuo (fritura/vapor/areia)",
+   "centroide": 2683,
+   "planura": 0.62,
+   "nivel_db": -13.8
+  },
+  {
+   "t": 3.17,
+   "dur": 0.54,
+   "tipo": "textura média (líquido, escorrer, mexer)",
+   "centroide": 1390,
+   "planura": 0.3,
+   "nivel_db": -13.8
+  },
+  {
+   "t": 3.93,
+   "dur": 0.18,
+   "tipo": "impacto médio (pancada, splash curto)",
+   "centroide": 1431,
+   "planura": 0.24,
+   "nivel_db": -12.9
+  },
+  {
+   "t": 4.16,
+   "dur": 0.18,
+   "tipo": "estalo/clique agudo (crocante, vidro, brilho)",
+   "centroide": 2592,
+   "planura": 0.45,
+   "nivel_db": -22.4
+  },
+  {
+   "t": 4.44,
+   "dur": 0.08,
+   "tipo": "impacto médio (pancada, splash curto)",
+   "centroide": 1013,
+   "planura": 0.24,
+   "nivel_db": -21.0
+  },
+  {
+   "t": 4.54,
+   "dur": 0.25,
+   "tipo": "impacto médio (pancada, splash curto)",
+   "centroide": 1298,
+   "planura": 0.19,
+   "nivel_db": -14.2
+  },
+  {
+   "t": 4.95,
+   "dur": 0.18,
+   "tipo": "impacto médio (pancada, splash curto)",
+   "centroide": 2068,
+   "planura": 0.42,
+   "nivel_db": -16.2
+  },
+  {
+   "t": 5.14,
+   "dur": 0.19,
+   "tipo": "estalo/clique agudo (crocante, vidro, brilho)",
+   "centroide": 2914,
+   "planura": 0.64,
+   "nivel_db": -15.3
+  },
+  {
+   "t": 5.67,
+   "dur": 0.69,
+   "tipo": "textura média (líquido, escorrer, mexer)",
+   "centroide": 1262,
+   "planura": 0.3,
+   "nivel_db": -15.0
+  },
+  {
+   "t": 6.4,
+   "dur": 0.13,
+   "tipo": "estalo/clique agudo (crocante, vidro, brilho)",
+   "centroide": 3751,
+   "planura": 0.76,
+   "nivel_db": -34.7
+  },
+  {
+   "t": 6.57,
+   "dur": 0.06,
+   "tipo": "impacto médio (pancada, splash curto)",
+   "centroide": 1429,
+   "planura": 0.39,
+   "nivel_db": -32.3
+  },
+  {
+   "t": 6.64,
+   "dur": 0.06,
+   "tipo": "impacto médio (pancada, splash curto)",
+   "centroide": 1823,
+   "planura": 0.53,
+   "nivel_db": -24.6
+  },
+  {
+   "t": 6.72,
+   "dur": 0.21,
+   "tipo": "impacto médio (pancada, splash curto)",
+   "centroide": 1331,
+   "planura": 0.21,
+   "nivel_db": -16.5
+  },
+  {
+   "t": 6.96,
+   "dur": 0.11,
+   "tipo": "impacto médio (pancada, splash curto)",
+   "centroide": 1353,
+   "planura": 0.15,
+   "nivel_db": -16.5
+  },
+  {
+   "t": 7.26,
+   "dur": 0.09,
+   "tipo": "tom/vozinha subindo",
+   "centroide": 732,
+   "planura": 0.07,
+   "nivel_db": -12.7
+  },
+  {
+   "t": 7.4,
+   "dur": 0.08,
+   "tipo": "impacto médio (pancada, splash curto)",
+   "centroide": 873,
+   "planura": 0.19,
+   "nivel_db": -19.2
+  },
+  {
+   "t": 7.94,
+   "dur": 0.21,
+   "tipo": "impacto médio (pancada, splash curto)",
+   "centroide": 1676,
+   "planura": 0.14,
+   "nivel_db": -14.1
+  },
+  {
+   "t": 8.3,
+   "dur": 0.33,
+   "tipo": "impacto médio (pancada, splash curto)",
+   "centroide": 1294,
+   "planura": 0.11,
+   "nivel_db": -16.2
+  },
+  {
+   "t": 8.73,
+   "dur": 0.07,
+   "tipo": "batida grave (thump/pop)",
+   "centroide": 693,
+   "planura": 0.11,
+   "nivel_db": -17.2
+  },
+  {
+   "t": 8.85,
+   "dur": 0.15,
+   "tipo": "tom/vozinha descendo",
+   "centroide": 629,
+   "planura": 0.13,
+   "nivel_db": -18.2
+  },
+  {
+   "t": 9.11,
+   "dur": 0.65,
+   "tipo": "tom/vozinha subindo",
+   "centroide": 1319,
+   "planura": 0.2,
+   "nivel_db": -16.1
+  },
+  {
+   "t": 10.13,
+   "dur": 0.32,
+   "tipo": "impacto médio (pancada, splash curto)",
+   "centroide": 4639,
+   "planura": 0.56,
+   "nivel_db": -17.5
+  },
+  {
+   "t": 10.67,
+   "dur": 1.44,
+   "tipo": "chiado contínuo (fritura/vapor/areia)",
+   "centroide": 2962,
+   "planura": 0.62,
+   "nivel_db": -12.7
+  },
+  {
+   "t": 12.17,
+   "dur": 0.81,
+   "tipo": "textura média (líquido, escorrer, mexer)",
+   "centroide": 1447,
+   "planura": 0.29,
+   "nivel_db": -12.9
+  },
+  {
+   "t": 13.06,
+   "dur": 3.0,
+   "tipo": "chiado contínuo (fritura/vapor/areia)",
+   "centroide": 2554,
+   "planura": 0.63,
+   "nivel_db": -12.7
+  },
+  {
+   "t": 16.36,
+   "dur": 3.0,
+   "tipo": "chiado contínuo (fritura/vapor/areia)",
+   "centroide": 3654,
+   "planura": 0.77,
+   "nivel_db": -13.9
+  },
+  {
+   "t": 20.65,
+   "dur": 0.29,
+   "tipo": "impacto médio (pancada, splash curto)",
+   "centroide": 4105,
+   "planura": 0.8,
+   "nivel_db": -17.7
+  },
+  {
+   "t": 21.37,
+   "dur": 0.36,
+   "tipo": "textura média (líquido, escorrer, mexer)",
+   "centroide": 4189,
+   "planura": 0.8,
+   "nivel_db": -17.7
+  },
+  {
+   "t": 21.78,
+   "dur": 1.97,
+   "tipo": "chiado contínuo (fritura/vapor/areia)",
+   "centroide": 2717,
+   "planura": 0.65,
+   "nivel_db": -14.9
+  }
+ ],
+ "silencios": [
+  [
+   1.64,
+   2.12
+  ],
+  [
+   3.62,
+   3.92
+  ],
+  [
+   5.31,
+   5.67
+  ],
+  [
+   7.49,
+   7.94
+  ],
+  [
+   9.72,
+   10.12
+  ]
+ ],
+ "eventos_por_seg": 1.44,
+ "sincronia_mediana_s": 0.743,
+ "pct_eventos_com_movimento_ate_0.15s": 13.9
+}

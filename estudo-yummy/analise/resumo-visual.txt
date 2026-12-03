@@ -1,0 +1,44 @@
+
+=== 1-churros  16.9s  6 planos | cortes: 3.83s (transição 5 quadros), 7.40s (corte seco), 11.53s (corte seco), 13.37s (transição 5 quadros), 16.27s (corte seco)
+   0.00- 3.83s ( 3.8s) câmera: parada | velocidade 1px/s, suavidade(jerk) 0.06 | nitidez fundo 134 / meio 557 / frente 518; sujeito÷fundo 7.8→3.6 | R/B 2.86 sat 169 lum 120 contraste 45 vinheta -6
+   3.83- 7.40s ( 3.6s) câmera: parada | velocidade 0px/s, suavidade(jerk) 0.03 | nitidez fundo 166 / meio 242 / frente 470; sujeito÷fundo 3.8→2.4 | R/B 3.10 sat 175 lum 119 contraste 45 vinheta -9
+   7.40-11.53s ( 4.1s) câmera: parada | velocidade 1px/s, suavidade(jerk) 0.07 | nitidez fundo 211 / meio 630 / frente 242; sujeito÷fundo 0.5→1.3 | R/B 2.98 sat 172 lum 151 contraste 41 vinheta +8
+  11.53-13.37s ( 1.8s) câmera: parada | velocidade 2px/s, suavidade(jerk) 0.11 | nitidez fundo 10 / meio 246 / frente 477; sujeito÷fundo 25.5→37.8 | R/B 2.96 sat 182 lum 118 contraste 61 vinheta -7
+  13.37-16.27s ( 2.9s) câmera: aproxima (zoom ×1.05, 1.8%/s) | velocidade 1px/s, suavidade(jerk) 0.73 | nitidez fundo 91 / meio 896 / frente 905; sujeito÷fundo 16.8→13.3 | R/B 3.15 sat 181 lum 131 contraste 46 vinheta +12
+  16.27-16.93s ( 0.7s) câmera: parada | velocidade 2px/s, suavidade(jerk) 0.58 | nitidez fundo 66 / meio 2232 / frente 2736; sujeito÷fundo 22.9→73.0 | R/B 2.23 sat 152 lum 147 contraste 52 vinheta -28
+
+=== 2-creme-brulee  30.2s  18 planos | cortes: 2.83s (transição 10 quadros), 3.10s (transição 9 quadros), 3.40s (transição 10 quadros), 5.00s (transição 8 quadros), 6.53s (transição 5 quadros), 7.17s (transição 5 quadros), 11.93s (transição 6 quadros), 12.13s (transição 6 quadros), 16.17s (transição 11 quadros), 16.53s (transição 11 quadros), 17.70s (transição 11 quadros), 18.03s (transição 9 quadros), 20.53s (transição 8 quadros), 20.73s (transição 11 quadros), 20.93s (transição 6 quadros), 21.27s (transição 6 quadros), 23.93s (transição 11 quadros)
+   0.00- 2.83s ( 2.8s) câmera: desliza p/ esquerda 28px, sobe 135px | velocidade 2px/s, suavidade(jerk) 1.26 | nitidez fundo 183 / meio 267 / frente 188; sujeito÷fundo 1.7→1.3 | R/B 2.35 sat 152 lum 136 contraste 46 vinheta -14
+   2.83- 3.10s ( 0.3s) câmera: parada | velocidade 19px/s, suavidade(jerk) nan | nitidez fundo 6 / meio 171 / frente 70; sujeito÷fundo 6.7→9.6 | R/B 2.01 sat 134 lum 136 contraste 46 vinheta -14
+   3.10- 3.40s ( 0.3s) câmera: parada | velocidade 2px/s, suavidade(jerk) nan | nitidez fundo 4 / meio 135 / frente 63; sujeito÷fundo 9.1→10.7 | R/B 1.88 sat 126 lum 147 contraste 52 vinheta -19
+   3.40- 5.00s ( 1.6s) câmera: parada | velocidade 10px/s, suavidade(jerk) 1.23 | nitidez fundo 98 / meio 261 / frente 133; sujeito÷fundo 1.7→1.4 | R/B 2.08 sat 135 lum 168 contraste 37 vinheta +8
+   5.00- 6.53s ( 1.5s) câmera: parada | velocidade 2px/s, suavidade(jerk) 0.09 | nitidez fundo 98 / meio 148 / frente 82; sujeito÷fundo 0.3→0.4 | R/B 1.82 sat 121 lum 175 contraste 45 vinheta +36
+   6.53- 7.17s ( 0.6s) câmera: parada | velocidade 1px/s, suavidade(jerk) 0.03 | nitidez fundo 37 / meio 471 / frente 629; sujeito÷fundo 33.1→20.0 | R/B 2.55 sat 169 lum 132 contraste 58 vinheta +0
+   7.17-11.93s ( 4.8s) câmera: parada | velocidade 1px/s, suavidade(jerk) 0.04 | nitidez fundo 51 / meio 399 / frente 365; sujeito÷fundo 23.6→5.3 | R/B 2.54 sat 169 lum 141 contraste 59 vinheta +28
+  11.93-12.13s (0.20s) plano-relâmpago
+  12.13-16.17s ( 4.0s) câmera: parada | velocidade 2px/s, suavidade(jerk) 0.13 | nitidez fundo 42 / meio 693 / frente 226; sujeito÷fundo 7.5→9.7 | R/B 2.90 sat 179 lum 119 contraste 55 vinheta +11
+  16.53-17.70s ( 1.2s) câmera: aproxima (zoom ×1.16, 13.6%/s), desliza p/ direita 31px, desce 35px | velocidade 5px/s, suavidade(jerk) 1.44 | nitidez fundo 211 / meio 388 / frente 233; sujeito÷fundo 3.8→3.5 | R/B 4.27 sat 205 lum 77 contraste 51 vinheta +57
+  18.03-20.53s ( 2.5s) câmera: parada | velocidade 8px/s, suavidade(jerk) 0.39 | nitidez fundo 57 / meio 609 / frente 116; sujeito÷fundo 2.0→3.0 | R/B 0.84 sat 57 lum 167 contraste 29 vinheta +24
+  20.53-20.73s (0.20s) plano-relâmpago
+  20.73-20.93s (0.20s) plano-relâmpago
+  20.93-21.27s ( 0.3s) câmera: parada | velocidade 2px/s, suavidade(jerk) 0.07 | nitidez fundo 42 / meio 330 / frente 325; sujeito÷fundo 11.8→6.1 | R/B 2.59 sat 169 lum 140 contraste 54 vinheta +20
+  21.27-23.93s ( 2.7s) câmera: aproxima (zoom ×1.06, 2.1%/s) | velocidade 3px/s, suavidade(jerk) 0.22 | nitidez fundo 38 / meio 897 / frente 251; sujeito÷fundo 7.5→11.3 | R/B 2.32 sat 159 lum 139 contraste 58 vinheta +23
+  23.93-30.20s ( 6.3s) câmera: aproxima (zoom ×1.03, 0.5%/s) | velocidade 4px/s, suavidade(jerk) 0.65 | nitidez fundo 20 / meio 1328 / frente 1290; sujeito÷fundo 42.8→33.3 | R/B 2.48 sat 159 lum 155 contraste 46 vinheta +22
+
+=== 3-dakgalbi  25.0s  7 planos | cortes: 1.73s (transição 10 quadros), 12.53s (transição 11 quadros), 12.80s (transição 11 quadros), 13.10s (transição 5 quadros), 17.87s (transição 7 quadros), 23.83s (transição 8 quadros)
+   0.00- 1.73s ( 1.7s) câmera: parada | velocidade 5px/s, suavidade(jerk) 0.86 | nitidez fundo 52 / meio 1153 / frente 767; sujeito÷fundo 38.3→7.5 | R/B 2.50 sat 164 lum 135 contraste 53 vinheta -16
+   1.73-12.53s (10.8s) câmera: afasta (zoom ×0.85) | velocidade 3px/s, suavidade(jerk) 4.94 | nitidez fundo 29 / meio 1697 / frente 1397; sujeito÷fundo 25.5→61.3 | R/B 3.34 sat 184 lum 130 contraste 44 vinheta -5
+  12.80-13.10s ( 0.3s) câmera: parada | velocidade 212px/s, suavidade(jerk) 0.81 | nitidez fundo 707 / meio 1006 / frente 1013; sujeito÷fundo 1.9→1.0 | R/B 1.21 sat 137 lum 139 contraste 53 vinheta +3
+  13.10-17.87s ( 4.8s) câmera: parada | velocidade 3px/s, suavidade(jerk) 0.23 | nitidez fundo 510 / meio 2414 / frente 2622; sujeito÷fundo 3.4→11.1 | R/B 2.86 sat 171 lum 65 contraste 47 vinheta +21
+  17.87-23.83s ( 6.0s) câmera: aproxima (zoom ×1.06, 1.0%/s), desliza p/ direita 65px, sobe 20px, gira -10° | velocidade 2px/s, suavidade(jerk) 0.69 | nitidez fundo 483 / meio 3776 / frente 1506; sujeito÷fundo 5.0→3.1 | R/B 2.96 sat 171 lum 77 contraste 50 vinheta +39
+  23.83-24.97s ( 1.1s) câmera: aproxima (zoom ×1.05, 4.3%/s), desce 24px | velocidade 22px/s, suavidade(jerk) 0.12 | nitidez fundo 731 / meio 935 / frente 1189; sujeito÷fundo 2.8→1.6 | R/B 3.49 sat 185 lum 103 contraste 57 vinheta +52
+
+=== 4-cheese-tonkatsu  24.9s  8 planos | cortes: 14.57s (transição 3 quadros), 14.77s (transição 8 quadros), 15.07s (transição 11 quadros), 16.23s (transição 10 quadros), 17.53s (transição 11 quadros), 17.77s (transição 6 quadros), 24.57s (transição 7 quadros)
+   0.00-14.57s (14.6s) câmera: desliza p/ esquerda 24px, gira +3° | velocidade 4px/s, suavidade(jerk) 1.14 | nitidez fundo 41 / meio 1529 / frente 781; sujeito÷fundo 25.2→55.3 | R/B 2.12 sat 151 lum 122 contraste 59 vinheta +12
+  14.57-14.77s (0.20s) plano-relâmpago
+  14.77-15.07s ( 0.3s) câmera: parada | velocidade 192px/s, suavidade(jerk) 0.00 | nitidez fundo 44 / meio 102 / frente 240; sujeito÷fundo 2.2→19.5 | R/B 2.37 sat 155 lum 139 contraste 52 vinheta -0
+  15.07-16.23s ( 1.2s) câmera: parada | velocidade 171px/s, suavidade(jerk) nan | nitidez fundo 25 / meio 893 / frente 271; sujeito÷fundo 23.8→20.5 | R/B 2.54 sat 164 lum 124 contraste 53 vinheta +22
+  16.23-17.53s ( 1.3s) câmera: parada | velocidade 55px/s, suavidade(jerk) 0.00 | nitidez fundo 252 / meio 1197 / frente 273; sujeito÷fundo 9.1→0.6 | R/B 2.90 sat 175 lum 116 contraste 49 vinheta +33
+  17.53-17.77s (0.23s) plano-relâmpago
+  17.77-24.57s ( 6.8s) câmera: aproxima (zoom ×1.10, 1.4%/s) | velocidade 6px/s, suavidade(jerk) 3.18 | nitidez fundo 13 / meio 304 / frente 1447; sujeito÷fundo 29.3→168.3 | R/B 2.36 sat 160 lum 130 contraste 56 vinheta +8
+  24.57-24.90s ( 0.3s) câmera: aproxima (zoom ×1.06, 20.4%/s), desce 32px | velocidade 41px/s, suavidade(jerk) 1.94 | nitidez fundo 7 / meio 791 / frente 195; sujeito÷fundo 64.3→124.9 | R/B 2.10 sat 146 lum 133 contraste 55 vinheta +39
