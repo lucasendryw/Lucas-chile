@@ -1,0 +1,40 @@
+{
+ "id": "ANOS_QUE_NAO_EXISTIRAM_TEMPO_FANTASMA",
+ "titulo": "Anos que não existiram (tempo fantasma)",
+ "categoria": "História",
+ "peso": 2,
+ "resumo": "Diz que a contagem dos anos foi falsificada e que séculos inteiros da nossa história nunca aconteceram. A versão que circula nos vídeos usa a reforma do calendário de 1582 como “prova” e conclui que não estaríamos em 2026, e sim em 1326.",
+ "origem": "A ideia do “tempo fantasma” foi lançada pelo alemão Heribert Illig em 1991: os anos de 614 a 911 teriam sido inventados pelo imperador Oto III e pelo Papa Silvestre II. Ela se apoia na diferença entre os 13 dias de erro acumulados desde Júlio César e os 10 dias cortados em 1582. Só que a reforma corrigiu o calendário em relação ao Concílio de Niceia (325), e não a 45 a.C.: de 325 a 1582 o erro era de cerca de 10 dias, exatamente o que foi retirado. Eclipses registrados na China, na Europa e no mundo islâmico, além da datação por anéis de árvores, confirmam a cronologia aceita.",
+ "figuras": [
+  "Heribert Illig",
+  "Papa Gregório XIII",
+  "Júlio César",
+  "Sosígenes de Alexandria",
+  "Anatoly Fomenko"
+ ],
+ "linha_do_tempo": [
+  {
+   "ano": "45 a.C.",
+   "fato": "Júlio César cria o calendário juliano: ano de 365 dias e 6 horas, com um ano bissexto a cada 4."
+  },
+  {
+   "ano": "325",
+   "fato": "O Concílio de Niceia fixa a regra da Páscoa; o equinócio de março caía por volta do dia 21."
+  },
+  {
+   "ano": "1582",
+   "fato": "O Papa Gregório XIII corta 10 dias: a quinta-feira, 4 de outubro, é seguida pela sexta-feira, 15 de outubro."
+  },
+  {
+   "ano": "1991",
+   "fato": "Heribert Illig publica a hipótese do “tempo fantasma” (anos 614 a 911)."
+  }
+ ],
+ "ligacoes": [
+  "CIDADE_DO_VATICANO",
+  "JESUITAS",
+  "LUA",
+  "TERRA_PLANA_PSYOP",
+  "O_GRANDE_ANO"
+ ]
+}

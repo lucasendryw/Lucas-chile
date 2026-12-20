@@ -1,0 +1,35 @@
+{
+ "aprofundamento": "O calendário juliano, criado por Júlio César em 45 a.C. com a ajuda do astrônomo Sosígenes de Alexandria, considerava que o ano solar tem 365 dias e 6 horas. Por isso colocava um dia extra a cada 4 anos. Só que o ano das estações (ano trópico) tem cerca de 365 dias, 5 horas e 49 minutos. A diferença, de uns 11 minutos por ano, soma um dia inteiro a cada 128 anos.\n\nNo século 16 o atraso já era visível: o equinócio de março chegava por volta do dia 11, e a data da Páscoa se afastava da regra fixada no Concílio de Niceia, em 325, quando o equinócio caía perto de 21 de março. O Papa Gregório XIII encomendou a reforma, preparada pelo médico Aloysius Lilius e pelo matemático jesuíta Cristóvão Clávio. Em 1582 foram cortados 10 dias, porque o objetivo era voltar à posição de 325, e não à de 45 a.C. A nova regra tira três anos bissextos a cada 400 anos: os anos de virada de século só são bissextos se forem divisíveis por 400 (1600 e 2000 foram; 1700, 1800 e 1900 não).\n\nA hipótese do “tempo fantasma”, do alemão Heribert Illig, parte exatamente da conta “13 dias de erro desde Júlio César, mas só 10 cortados” e conclui que cerca de 300 anos da Idade Média (614 a 911) foram inventados. Historiadores e astrônomos rejeitam a ideia: a diferença de 3 dias se explica pela referência de 325, e há eclipses registrados em fontes chinesas, europeias e islâmicas nesses séculos, além da datação por anéis de árvores e de radiocarbono, que se encaixam na cronologia aceita.\n\nA versão que circula em vídeos curtos mistura essa conta com outras ideias: a “Nova Cronologia” do matemático russo Anatoly Fomenko (para quem a história antiga seria uma cópia da medieval, com uns mil anos inventados), um calendário “lunar” de 13 meses de 28 dias e uma leitura do Apocalipse em que o reinado de mil anos de Jesus teria acabado em 1076. O resultado é a afirmação de que estaríamos em 1326.\n\nO argumento do calendário de 13 meses tem problemas próprios. O mês da Lua (de uma lua nova a outra) dura cerca de 29,5 dias, não 28, então 13 × 28 = 364 não é um calendário lunar e fica 1,24 dia por ano fora das estações. O Sol de fato passa por 13 constelações, incluindo Ofiúco, mas fica tempos muito diferentes em cada uma: cerca de 45 dias em Virgem e só 7 em Escorpião. A ideia de um calendário de “13 luas” de 28 dias foi popularizada por José Argüelles nos anos 1990.",
+ "teorias": [
+  {
+   "titulo": "Os 300 anos do Papa",
+   "texto": "O erro acumulado desde 45 a.C. seria de 13 dias, mas o Papa Gregório XIII só cortou 10. Os 3 dias “que faltaram”, a um dia a cada 128 anos, corresponderiam a uns 300 anos que nunca existiram.",
+   "onde_circula": "Reels e vídeos curtos, como os do perfil @questionalista (2026)."
+  },
+  {
+   "titulo": "Tempo fantasma (Heribert Illig)",
+   "texto": "Os anos de 614 a 911 teriam sido inventados pelo imperador Oto III e pelo Papa Silvestre II, para que o reinado deles caísse no ano 1000. Carlos Magno seria um personagem fictício.",
+   "onde_circula": "Livro “Das erfundene Mittelalter” (A Idade Média inventada), de 1996, e fóruns de história alternativa."
+  },
+  {
+   "titulo": "Nova Cronologia (Fomenko)",
+   "texto": "A história da Antiguidade seria uma cópia distorcida de acontecimentos medievais, e uns mil anos teriam sido acrescentados à cronologia.",
+   "onde_circula": "Livros do matemático russo Anatoly Fomenko e grupos sobre Tartária e “reset” da história."
+  },
+  {
+   "titulo": "Estamos em 1326",
+   "texto": "Somando os mil anos que teriam sido inventados e os 300 anos “que o Papa não acrescentou”, o ano real seria 1326. O reinado de mil anos de Jesus teria terminado em 1076, e desde então Satanás estaria solto, enganando as nações.",
+   "onde_circula": "Vídeos curtos com leitura do Apocalipse (capítulo 20)."
+  },
+  {
+   "titulo": "O calendário certo seria o da Lua",
+   "texto": "O calendário solar seria coisa de “adoradores do Sol”. O certo seria 13 meses de 28 dias (13 × 28 = 364), marcados pela Lua e pelas 13 constelações por onde o Sol passa.",
+   "onde_circula": "Grupos que rejeitam o modelo heliocêntrico e defensores do calendário das “13 luas”."
+  }
+ ],
+ "curiosidades": [
+  "Os países adotaram o calendário gregoriano em datas diferentes: Portugal e o Brasil em 1582, o Reino Unido só em 1752 (cortando 11 dias) e a Rússia em 1918 (cortando 13). Por isso a Revolução de Outubro, de 1917, é lembrada em novembro.",
+  "A Grécia foi um dos últimos países a mudar, em 1923.",
+  "O ano 2000 foi bissexto, mas 1900 não foi: pela regra gregoriana, a virada de século só é bissexta se for divisível por 400."
+ ]
+}
