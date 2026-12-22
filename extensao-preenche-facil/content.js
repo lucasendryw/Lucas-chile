@@ -58,6 +58,9 @@
 
   // Campo de código enviado por e-mail ("código de segurança" de cartão fica de fora).
   const CODE = /\b(codigo|code|otp|token|passcode)\b/;
+  // Alguns sites chamam o código de "senha": só vale com um destes complementos.
+  const CODE_PASSWORD = /\b(senha|chave|password) (de |para )?(validacao|verificacao|confirmacao|temporaria|provisoria|uso unico|acesso unico)\b|\b(one time|temporary|verification) password\b/;
+  const REAL_PASSWORD = /\b(nova|novo|new|crie|criar|create|atual|current|repita|repetir|confirme|confirmar|confirm) (a |sua |seu |your )?(\w+ )?(senha|password)\b/;
   const NOT_CODE = /\b(postal|zip|cep|area|pais|country|ddd|ddi|cartao|card|cvv|cvc|csc|cupom|coupon|promo\w*|desconto|discount|voucher|convite|invite|indicacao|referral|produto|product|barras|cliente|rastreio|banco|sms|autenticador|authenticator|backup)\b/;
 
   const AUTOCOMPLETE = {
@@ -127,8 +130,9 @@
     return !/inset\((50|100)%/.test(cs.clipPath) && !/^rect\(0px,? 0px,? 0px,? 0px\)$/.test(cs.clip);
   }
 
-  const usable = (el) => {
-    if (el.disabled || el.readOnly || IGNORED_TYPES.has(el.type)) return false;
+  const usable = (el, allowPassword = false) => {
+    if (el.disabled || el.readOnly) return false;
+    if (IGNORED_TYPES.has(el.type) && !(allowPassword && el.type === 'password')) return false;
     // Botões de opção costumam ser escondidos e desenhados pelo rótulo.
     if (el.type === 'radio') return visible(el) || [...(el.labels || [])].some(visible);
     return visible(el);
@@ -161,6 +165,17 @@
     return '';
   }
 
+  // Rótulo flutuante: texto na mesma caixinha do campo, às vezes escrito depois dele.
+  function boxText(el) {
+    let node = el.parentElement;
+    for (let i = 0; i < 4 && node && node !== document.body; i++, node = node.parentElement) {
+      if (node.querySelectorAll('input, select, textarea').length > 1) return '';
+      const t = textOf(node);
+      if (t) return t.length <= 60 ? t : '';
+    }
+    return '';
+  }
+
   function groupText(el) {
     const group = el.closest('fieldset, [role=group], [role=radiogroup]');
     if (!group) return '';
@@ -187,20 +202,25 @@
   const labelOf = (el) =>
     [...(el.labels || [])].map(textOf).join(' ') || byIds(el, 'aria-labelledby') || el.getAttribute('aria-label') || '';
 
+  const CODE_TYPES = ['text', 'tel', 'number', 'password'];
   function isCodeField(el) {
-    if (!['text', 'tel', 'number'].includes(el.type)) return false;
+    if (!CODE_TYPES.includes(el.type)) return false;
     const autocomplete = (el.getAttribute('autocomplete') || '').toLowerCase();
     if (autocomplete.includes('one-time-code')) return true;
     if (/cc-/.test(autocomplete)) return false;
     const own = [labelOf(el), el.placeholder, el.getAttribute('name'), el.id, el.title].map(norm);
-    const texts = own.some(Boolean) ? own : [norm(nearby(el))];
+    const around = [nearby(el), boxText(el)].map(norm);
+    const all = [...own, ...around];
+    if (all.some((t) => CODE_PASSWORD.test(t))) return !all.some((t) => REAL_PASSWORD.test(t) || NOT_CODE.test(t));
+    if (el.type === 'password') return false; // senha de verdade nunca é tocada
+    const texts = own.some(Boolean) ? own : around;
     if (!texts.some((t) => CODE.test(t)) || texts.some((t) => NOT_CODE.test(t))) return false;
     return !/seguranca|security/.test(texts.join(' ')) || !document.querySelector('[autocomplete^="cc-"], [name*="card" i], [name*="cartao" i], [id*="card" i]');
   }
 
   // Devolve o campo único ou os quadradinhos de um dígito cada.
   function codeFields() {
-    const inputs = collect().filter((el) => el.tagName === 'INPUT' && ['text', 'tel', 'number'].includes(el.type) && usable(el));
+    const inputs = collect().filter((el) => el.tagName === 'INPUT' && CODE_TYPES.includes(el.type) && usable(el, true));
     const singles = inputs.filter((el) => el.maxLength === 1 || (el.type === 'number' && el.max === '9'));
     if (singles.length >= 4 && singles.length <= 8 && /c[oó]digo|\bcode\b|\botp\b/i.test(document.body.innerText)) return singles;
     const marked = inputs.filter(isCodeField);
@@ -242,7 +262,7 @@
       if (kind !== undefined) return kind;
     }
     if (isEmail) return 'email';
-    const near = norm(nearby(el));
+    const near = norm(nearby(el) || boxText(el));
     if (near && !NEVER.test(near)) {
       const kind = matchRules(near);
       if (kind !== undefined) return kind;
@@ -252,7 +272,7 @@
   }
 
   function scan() {
-    return collect().filter(usable).map((el) => ({ el, kind: classify(el) })).filter((f) => f.kind);
+    return collect().filter((el) => usable(el)).map((el) => ({ el, kind: classify(el) })).filter((f) => f.kind);
   }
 
   // ---------- Valores ----------

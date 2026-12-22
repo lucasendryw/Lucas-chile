@@ -1,6 +1,6 @@
 // Funções puras: achar o código no texto e comparar remetente com site.
 
-const KEYWORD = /c[oó]digo|\bcode\b|verifica|verify|\botp\b|\bpin\b|\btoken\b|passcode|senha tempor[aá]ria|one.time/gi;
+const KEYWORD = /c[oó]digo|\bcode\b|verifica|verify|\botp\b|\bpin\b|\btoken\b|passcode|\bsenha\b|valida[cç][aã]o|one.time/gi;
 
 // Mais aberto que KEYWORD: o assunto nem sempre fala em código.
 export const looksLikeCodeMail = (text) => /c[oó]digo|\bcode\b|verif|confirm|\botp\b|\bpin\b|token|passcode|senha|password|ativ(e|ar|a[cç])|activat|acess|login|log in|sign.?in|cadastro/i.test(text);

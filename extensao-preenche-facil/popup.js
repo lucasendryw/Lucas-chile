@@ -41,7 +41,7 @@ async function searchCode(tabId, host, length) {
 }
 
 async function fill() {
-  $('again').hidden = $('use').hidden = true;
+  $('again').hidden = $('use').hidden = $('find').hidden = true;
   const profile = await getProfile();
   if (!hasData(profile)) {
     $('edit').textContent = 'Cadastrar meus dados';
@@ -63,6 +63,15 @@ async function fill() {
         ? 'A página também pede dados que você ainda não cadastrou:'
         : n ? 'Confira antes de enviar o formulário.' : 'Não achei campos vazios que eu reconheça nesta página.';
       show(title, detail, { missing });
+      // Saída para telas de código que a extensão não reconheceu.
+      if (!n && connected) {
+        $('find').hidden = false;
+        $('find').onclick = async () => {
+          $('find').hidden = $('again').hidden = true;
+          await searchCode(tab.id, host, 0).catch(() => show('Não consegui procurar o código', 'Tente de novo.'));
+          $('again').hidden = false;
+        };
+      }
     }
     $('again').hidden = false;
   } catch {
