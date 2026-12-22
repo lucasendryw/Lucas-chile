@@ -1,20 +1,28 @@
 // Funções puras: achar o código no texto e comparar remetente com site.
 
-const KEYWORD = /c[oó]digo|\bcode\b|verifica|verify|\botp\b|\bpin\b|\btoken\b|passcode|\bsenha\b|valida[cç][aã]o|one.time/gi;
+const KEYWORD = /c[oó]digo|\bcod\b|\bcode\b|verifica|verify|\botp\b|\bpin\b|\btoken\b|passcode|password|\bsenha\b|\bchave\b|\bclave\b|valida[cç][aã]o|autentica[cç][aã]o|d[ií]gitos|one.time/gi;
+// Usadas só quando não há nenhuma das anteriores: "Use 482190 para entrar".
+const WEAK_KEYWORD = /\b(use|utilize|digite|insira|informe|enter|confirm\w*|acess\w*|entrar|login)\b/gi;
+// Números que não são o código: pedido, protocolo, valor, telefone...
+const OTHER_NUMBER = /(pedido|protocolo|order|nota|fatura|matr[ií]cula|contrato|cpf|cnpj|cep|telefone|ligue|ramal|cliente|ticket|chamado|n[ºo°]\.?|R\$|final|terminad[oa] em|ending in)\W{0,4}(n[ºo°.]*\W{0,2}|n[uú]mero\W{0,2}|de\W)?$/i;
 
 // Mais aberto que KEYWORD: o assunto nem sempre fala em código.
-export const looksLikeCodeMail = (text) => /c[oó]digo|\bcode\b|verif|confirm|\botp\b|\bpin\b|token|passcode|senha|password|ativ(e|ar|a[cç])|activat|acess|login|log in|sign.?in|cadastro/i.test(text);
+export const looksLikeCodeMail = (text) => /c[oó]digo|\bcode\b|verif|valid|confirm|autentic|\botp\b|\bpin\b|token|passcode|senha|password|chave|ativ(e|ar|a[cç])|activat|acess|login|log in|sign.?in|cadastro/i.test(text);
 
 // length: quantidade de caracteres que o site espera, quando dá para saber.
 export function extractCode(text, length = 0) {
-  const words = [...text.matchAll(KEYWORD)].map((m) => [m.index, m.index + m[0].length]);
+  return pick(text, length, KEYWORD) ?? pick(text, length, WEAK_KEYWORD);
+}
+
+function pick(text, length, keyword) {
+  const words = [...text.matchAll(keyword)].map((m) => [m.index, m.index + m[0].length]);
   if (!words.length) return null;
 
   const found = [];
-  // 123456, 123 456, 123-456 e códigos com letras maiúsculas e números (A1B2C3).
-  const re = /(?<![\w.,/:@#&=%$-]|R\$ ?)(?:G-)?(\d{3}[ -]\d{3}|\d{4,8}|(?=[A-Z]*\d)(?=\d*[A-Z])[A-Z0-9]{5,8})(?![\w@%/=]|[-.,:]\d)/g;
+  // 123456 | 123 456 | 123-456 | 1 2 3 4 5 6 | A1B2C3 | ABC-1D2 | logo após "código:", também x7k2p9 e KDJFHE.
+  const re = /(?<![\w.,/:@#&=%$-]|R\$ ?)(?:G-)?(\d{3}[ -]\d{3}|\d(?:\s\d){3,7}|\d{4,8}|(?=[A-Z-]*\d)(?=[\d-]*[A-Z])(?:[A-Z0-9]{3}-[A-Z0-9]{3}|[A-Z0-9]{4,8})|(?<=[:\n]\s*)(?:(?=[a-zA-Z]*\d)(?=\d*[a-zA-Z])[a-zA-Z0-9]{5,8}|[A-Z]{5,8}))(?![\w@%/=]|[-.,:]\d)/g;
   for (const m of text.matchAll(re)) {
-    const code = m[1].replace(/[ -]/g, '');
+    const code = m[1].replace(/[\s-]/g, '');
     if (length && code.length !== length) continue;
     const start = m.index;
     const end = start + m[0].length;
@@ -23,12 +31,16 @@ export function extractCode(text, length = 0) {
       if (b <= start) distance = Math.min(distance, start - b);
       else if (a >= end) distance = Math.min(distance, (a - end) * 1.5); // o normal é o código vir depois
     }
-    if (distance > 200) continue;
-    let score = 200 - distance;
+    if (distance > 250) continue;
+    let score = 250 - distance;
     if (code.length === 6) score += 40;
-    if (/^(19|20)\d\d$/.test(code)) score -= 120; // provavelmente um ano
-    if (/[A-Z]/.test(code)) score -= 20;
-    found.push({ code, score });
+    if (/^\s*$/.test(text.slice(0, start).split('\n').at(-1)) && /^\s*(\n|$)/.test(text.slice(end))) score += 80; // sozinho na linha
+    if (/^(19|20)\d\d$/.test(code)) score -= 150; // provavelmente um ano
+    if (OTHER_NUMBER.test(text.slice(Math.max(0, start - 30), start))) score -= 400;
+    if (/[a-z]/i.test(code)) score -= 20;
+    if (!/\d/.test(code)) score = distance <= 6 ? score - 100 : -1; // só letras: pode ser uma palavra
+    if (/[a-z]/.test(code) && distance > 12) score = -1;
+    if (score > 0) found.push({ code, score });
   }
   return found.sort((a, b) => b.score - a.score)[0]?.code ?? null;
 }

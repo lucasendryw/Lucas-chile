@@ -84,7 +84,9 @@ chrome.commands.onCommand.addListener(async (command, tab) => {
   if (!hasData(profile)) return chrome.runtime.openOptionsPage();
   try {
     const { code, connected, host } = await fillPage(tab.id, profile);
-    if (code && connected) await autoCode(tab.id, host, code.length);
+    if (code && ['phone', 'app'].includes(code.channel)) {
+      await notify(tab.id, code.channel === 'phone' ? 'Preenche Fácil: este código foi para o seu celular.' : 'Preenche Fácil: este código está no seu aplicativo.');
+    } else if (code && connected) await autoCode(tab.id, host, code.length);
   } catch (e) {
     console.warn('Não foi possível preencher esta página:', e.message);
   }

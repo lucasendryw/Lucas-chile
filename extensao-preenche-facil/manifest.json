@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Preenche Fácil",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "description": "Encontra os campos do formulário (nome, e-mail, CPF, nascimento, endereço...) e preenche com os seus dados.",
   "minimum_chrome_version": "116",
   "permissions": ["activeTab", "alarms", "scripting", "storage"],

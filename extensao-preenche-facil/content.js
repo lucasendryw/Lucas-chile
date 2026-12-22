@@ -56,12 +56,34 @@
     ['nome', /\b(nome|name)\b/],
   ];
 
-  // Campo de código enviado por e-mail ("código de segurança" de cartão fica de fora).
-  const CODE = /\b(codigo|code|otp|token|passcode)\b/;
-  // Alguns sites chamam o código de "senha": só vale com um destes complementos.
-  const CODE_PASSWORD = /\b(senha|chave|password) (de |para )?(validacao|verificacao|confirmacao|temporaria|provisoria|uso unico|acesso unico)\b|\b(one time|temporary|verification) password\b/;
-  const REAL_PASSWORD = /\b(nova|novo|new|crie|criar|create|atual|current|repita|repetir|confirme|confirmar|confirm) (a |sua |seu |your )?(\w+ )?(senha|password)\b/;
-  const NOT_CODE = /\b(postal|zip|cep|area|pais|country|ddd|ddi|cartao|card|cvv|cvc|csc|cupom|coupon|promo\w*|desconto|discount|voucher|convite|invite|indicacao|referral|produto|product|barras|cliente|rastreio|banco|sms|autenticador|authenticator|backup)\b/;
+  // ---------- Regras do código de verificação ----------
+  // Os sites chamam o código de muitos nomes. Aqui ficam os que bastam por si sós...
+  const CODE_PURPOSE = '(verificacao|verificar|verificador|validacao|validar|validador|confirmacao|confirmar|autenticacao|autorizacao|ativacao|liberacao|temporari[ao]|provisori[ao]|uso unico|acesso unico|dinamic[ao]|recebid[ao]|enviad[ao]|verificacion|validacion|confirmacion)';
+  const CODE_SURE = new RegExp([
+    `\\b(codigo|cod|senha|chave|numero|token|pin|clave|contrasena)( (de|do|da|para|que|foi|voce|unico|numerico)){0,3} ${CODE_PURPOSE}\\b`,
+    '\\b(codigo|cod) (de )?(acesso|login|seguranca|sms|e ?mail|whats ?app|autenticador|unico|\\d+ digitos)\\b',
+    '\\b(verification|security|confirmation|confirm|login|access|auth\\w*|activation|validation|one time|temporary|sms|e ?mail|2 ?fa|mfa|\\d digit) (code|pin|token|passcode)\\b',
+    '\\b(one time|temporary|verification) (password|pass)\\b',
+    '\\b(otp|totp|2 ?fa|mfa|passcode|two factor)\\b',
+    '\\b(codigo|cod|senha|token|chave)(de)?(verificacao|validacao|confirmacao|acesso|seguranca|ativacao|email|sms|otp)\\b(?<!senhade?(acesso|seguranca))',
+    '\\b(verification|verify|confirmation|security|auth|otp|sms|email|login)(code|token|pin)\\b',
+    '\\b(\\d|quatro|cinco|seis|oito|four|six) (digitos|digits)\\b',
+  ].join('|'));
+  // ...e estes são vagos: só valem se a página falar de verificação ou de envio.
+  const CODE_VAGUE = /\b(codigo|cod|code|token|clave)\b/;
+  const ABOUT_CODES = /verific|valida[cr]|confirm|autentic|enviamos|enviad|reenvi|verif|sent (you|to|a)|resend|codigo de (acesso|seguranca)/;
+  const NOT_CODE = /\b(postal|zip|cep|area|pais|country|ddd|ddi|cartao|card|cvv|cvc|csc|cupom|coupon|promo\w*|desconto|discount|voucher|convite|invite|indicacao|referral|produto|product|barras|cliente|rastreio|rastreamento|tracking|banco|agencia|backup|recuperacao|recovery|captcha|imagem|busca|buscar|search|pesquisa\w*|cpf|cnpj|rg|contrato|matricula|pedido|turma|imovel|vaga)\b/;
+  const REAL_PASSWORD = /\b(nova|novo|new|crie|criar|cadastre|create|choose|escolha|atual|current|repita|repetir|repeat|confirme|confirm|confirmar) (a |o |sua |seu |uma |um |your |a )?(\w+ )?(senha|password|pin)\b/;
+  // Frase da página avisando que algo foi enviado.
+  const NOUN = '(codigo|\\bcode\\b|senha|password|passcode|token|\\bpin\\b|chave|clave|digitos|digits|numero de)';
+  const SENT_VERB = '(enviamos|enviad[ao]|enviou|envio d|mandamos|mandou|encaminhamos|recebeu|recebid[ao]|recebera|chegou|\\bsent\\b|emailed|texted|receive|hemos enviado)';
+  const SENT = new RegExp(`${SENT_VERB}[^.!?]{0,110}${NOUN}|${NOUN}[^.!?]{0,110}${SENT_VERB}`);
+  const RESET = /esquec|redefin|forgot|reset|\blink\b|nova senha/;
+  const CHANNELS = [
+    ['email', /e-?mail|caixa de entrada|\binbox\b|correo|[\w*]@[\w*]/],
+    ['phone', /\bsms\b|whats ?app|celular|telefone|torpedo|mensagem de texto|text message|\bphone\b|mobile|ligacao/],
+    ['app', /autenticador|authenticator|\bitoken\b|gerado (no|pelo) (app|aplicativo)|(no|pelo) (seu )?(app|aplicativo)\b/],
+  ];
 
   const AUTOCOMPLETE = {
     name: 'nome', 'given-name': 'primeiroNome', 'family-name': 'sobrenome', email: 'email',
@@ -203,36 +225,85 @@
     [...(el.labels || [])].map(textOf).join(' ') || byIds(el, 'aria-labelledby') || el.getAttribute('aria-label') || '';
 
   const CODE_TYPES = ['text', 'tel', 'number', 'password'];
-  function isCodeField(el) {
+  // Minúsculas e sem acento, mas com a pontuação, para separar as frases.
+  const fold = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ');
+  const codeInputs = () => collect().filter((el) => el.tagName === 'INPUT' && CODE_TYPES.includes(el.type) && usable(el, true));
+  const isBox = (el) => el.maxLength === 1 || (el.type === 'number' && el.max === '9');
+
+  // Sobe a partir do campo até achar a frase "enviamos um código...".
+  // alone: não há outro campo nesse mesmo trecho da página.
+  function sentNotice(el, inputs) {
+    let node = el;
+    for (let i = 0; i < 14; i++) {
+      node = node.parentElement ?? node.getRootNode().host;
+      if (!node || node === document.documentElement) return null;
+      const text = fold(node.innerText);
+      if (text.length > 900) return null;
+      const phrase = text.split(/(?<=[.!?])\s/).find((p) => SENT.test(p) && !RESET.test(p)) ?? (!RESET.test(text) && text.match(SENT)?.[0]);
+      if (phrase) return { phrase, text, alone: inputs.filter((x) => node.contains(x) && !isBox(x)).length <= 1 };
+    }
+    return null;
+  }
+
+  const ownTexts = (el) => [labelOf(el), el.placeholder, el.getAttribute('name'), el.id, el.title].map(norm);
+
+  function isCodeField(el, inputs) {
     if (!CODE_TYPES.includes(el.type)) return false;
     const autocomplete = (el.getAttribute('autocomplete') || '').toLowerCase();
     if (autocomplete.includes('one-time-code')) return true;
     if (/cc-/.test(autocomplete)) return false;
-    const own = [labelOf(el), el.placeholder, el.getAttribute('name'), el.id, el.title].map(norm);
-    const around = [nearby(el), boxText(el)].map(norm);
-    const all = [...own, ...around];
-    if (all.some((t) => CODE_PASSWORD.test(t))) return !all.some((t) => REAL_PASSWORD.test(t) || NOT_CODE.test(t));
-    if (el.type === 'password') return false; // senha de verdade nunca é tocada
-    const texts = own.some(Boolean) ? own : around;
-    if (!texts.some((t) => CODE.test(t)) || texts.some((t) => NOT_CODE.test(t))) return false;
-    return !/seguranca|security/.test(texts.join(' ')) || !document.querySelector('[autocomplete^="cc-"], [name*="card" i], [name*="cartao" i], [id*="card" i]');
+    const own = ownTexts(el);
+    const all = [...own, norm(nearby(el)), norm(boxText(el))];
+    if (all.some((t) => REAL_PASSWORD.test(t)) || own.some((t) => NOT_CODE.test(t))) return false;
+
+    // 1. O próprio nome já diz.
+    if (all.some((t) => CODE_SURE.test(t) && !NOT_CODE.test(t))) {
+      // "Código de segurança" ao lado de um cartão é o CVV.
+      return !/seguranca|security/.test(all.join(' ')) || !document.querySelector('[autocomplete^="cc-"], [name*="card" i], [name*="cartao" i], [id*="card" i]');
+    }
+    // 2. Nome vago ("Código"), mas a página trata de verificação.
+    if (el.type !== 'password' && own.some((t) => CODE_VAGUE.test(t)) && ABOUT_CODES.test(fold(document.body.innerText))) return true;
+    // 3. Nome qualquer ("Senha", "Digite aqui" ou nenhum): vale a frase da página, se for o único campo dali.
+    if (own.some((t) => t && matchRules(t))) return false;
+    const notice = sentNotice(el, inputs);
+    if (!notice?.alone) return false;
+    // Campo de senha comum só entra se a frase disser que a senha é que foi enviada.
+    // e a tela não for um login com "Esqueceu a senha?".
+    return el.type !== 'password' || (!RESET.test(notice.text) && /senha|password|codigo|\bcode\b|token|\bpin\b/.test(notice.phrase));
   }
 
   // Devolve o campo único ou os quadradinhos de um dígito cada.
   function codeFields() {
-    const inputs = collect().filter((el) => el.tagName === 'INPUT' && CODE_TYPES.includes(el.type) && usable(el, true));
-    const singles = inputs.filter((el) => el.maxLength === 1 || (el.type === 'number' && el.max === '9'));
-    if (singles.length >= 4 && singles.length <= 8 && /c[oó]digo|\bcode\b|\botp\b/i.test(document.body.innerText)) return singles;
-    const marked = inputs.filter(isCodeField);
+    const inputs = codeInputs();
+    const boxes = inputs.filter(isBox);
+    if (boxes.length >= 4 && boxes.length <= 8) {
+      const page = fold(document.body.innerText);
+      if (sentNotice(boxes[0], inputs) || (/codigo|\bcode\b|\botp\b|token/.test(page) && !REAL_PASSWORD.test(norm(page)))) return boxes;
+      return [];
+    }
+    const marked = inputs.filter((el) => isCodeField(el, inputs));
     return marked.length >= 4 && marked.length <= 8 ? marked : marked.slice(0, 1);
   }
-  const codeLength = (els) => {
-    if (els.length > 1) return els.length;
-    return els[0].maxLength >= 4 && els[0].maxLength <= 8 ? els[0].maxLength : 0;
-  };
+  // Só os quadradinhos dizem o tamanho exato; maxlength é apenas um limite.
+  const codeLength = (els) => (els.length > 1 ? els.length : 0);
+
+  // Para onde o código foi: 'email', 'phone', 'app' ou 'unknown'.
+  function codeChannel(el) {
+    const notice = sentNotice(el, codeInputs());
+    const own = [labelOf(el), el.placeholder, el.getAttribute('name'), el.id].map(fold).join(' | ');
+    for (const text of [notice?.phrase, own, notice?.text, fold(document.body.innerText).slice(0, 3000)]) {
+      const hit = text && CHANNELS.find(([, re]) => re.test(text));
+      if (hit) return hit[0];
+    }
+    return 'unknown';
+  }
+  function detectCode() {
+    const els = codeFields();
+    return els.length ? { length: codeLength(els), channel: codeChannel(els[0]) } : null;
+  }
 
   function classify(el) {
-    if (isCodeField(el)) return null;
+    if (codeEls.has(el)) return null;
     const tokens = (el.getAttribute('autocomplete') || '').toLowerCase().split(/\s+/);
     if (tokens.some((t) => /^cc-|password$|^one-time-code$/.test(t))) return null;
 
@@ -271,7 +342,9 @@
     return null;
   }
 
+  let codeEls = new Set();
   function scan() {
+    codeEls = new Set(codeFields());
     return collect().filter((el) => usable(el)).map((el) => ({ el, kind: classify(el) })).filter((f) => f.kind);
   }
 
@@ -464,8 +537,7 @@
     }
     const names = [...filled.values()];
     if (names.length) toast(`Preenche Fácil: ${names.length} ${names.length === 1 ? 'campo preenchido' : 'campos preenchidos'}. Confira antes de enviar.`);
-    const code = codeFields();
-    return { filled: names, missing: [...missing], code: code.length ? { length: codeLength(code) } : null, host: location.hostname };
+    return { filled: names, missing: [...missing], code: detectCode(), host: location.hostname };
   }
 
   async function fillCode(code, host) {
@@ -502,6 +574,7 @@
       const els = codeFields();
       if (!els.length || els.some((el) => el.value.trim())) return;
       clearInterval(watching);
+      if (['phone', 'app'].includes(codeChannel(els[0]))) return; // não veio por e-mail
       chrome.runtime.sendMessage({ type: 'codeField', length: codeLength(els) }).catch(() => {});
       toast('Preenche Fácil: procurando o código no seu e-mail…');
     }, 1000);
@@ -509,7 +582,7 @@
 
   let running = null;
   globalThis.__preencheFacil = {
-    fillCode, watch, toast,
+    fillCode, watch, toast, detectCode,
     fill: (profile) => (running ??= run(profile).finally(() => { running = null; })),
   };
 })();

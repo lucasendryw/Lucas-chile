@@ -40,6 +40,20 @@ async function searchCode(tabId, host, length) {
   };
 }
 
+const NOT_BY_MAIL = {
+  phone: ['Este código foi para o seu celular', 'Veja o SMS ou WhatsApp e digite no site. Só consigo ler códigos enviados por e-mail.'],
+  app: ['Este código está no seu aplicativo', 'Abra o aplicativo que gera o código e digite no site.'],
+};
+
+function offerSearch(tabId, host, length) {
+  $('find').hidden = false;
+  $('find').onclick = async () => {
+    $('find').hidden = $('again').hidden = true;
+    await searchCode(tabId, host, length).catch(() => show('Não consegui procurar o código', 'Tente de novo.'));
+    $('again').hidden = false;
+  };
+}
+
 async function fill() {
   $('again').hidden = $('use').hidden = $('find').hidden = true;
   const profile = await getProfile();
@@ -53,7 +67,10 @@ async function fill() {
   try {
     const { filled, missing, code, connected, host } = await ask('fill', { tabId: tab.id });
     const n = filled.length;
-    if (code && connected) {
+    if (code && NOT_BY_MAIL[code.channel]) {
+      show(...NOT_BY_MAIL[code.channel]);
+      if (connected) offerSearch(tab.id, host, code.length);
+    } else if (code && connected) {
       await searchCode(tab.id, host, code.length);
     } else if (code && !n) {
       show('Esta página pede um código', 'Para eu buscar no seu e-mail, conecte-o em "Editar meus dados".');
@@ -63,15 +80,7 @@ async function fill() {
         ? 'A página também pede dados que você ainda não cadastrou:'
         : n ? 'Confira antes de enviar o formulário.' : 'Não achei campos vazios que eu reconheça nesta página.';
       show(title, detail, { missing });
-      // Saída para telas de código que a extensão não reconheceu.
-      if (!n && connected) {
-        $('find').hidden = false;
-        $('find').onclick = async () => {
-          $('find').hidden = $('again').hidden = true;
-          await searchCode(tab.id, host, 0).catch(() => show('Não consegui procurar o código', 'Tente de novo.'));
-          $('again').hidden = false;
-        };
-      }
+      if (!n && connected) offerSearch(tab.id, host, 0); // telas de código que a extensão não reconheceu
     }
     $('again').hidden = false;
   } catch {
