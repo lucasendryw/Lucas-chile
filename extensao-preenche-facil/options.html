@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Meus dados – Preenche Fácil</title>
+<link rel="stylesheet" href="style.css">
+<body>
+<main class="page">
+  <h1>Meus dados</h1>
+  <p class="soft">Preencha só o que quiser usar. Tudo fica salvo apenas neste navegador.</p>
+  <form id="form" novalidate autocomplete="off">
+    <section>
+      <h2>Pessoais</h2>
+      <div class="grid">
+        <label class="w6">Nome completo <input name="nome"></label>
+        <label>CPF <input name="cpf" inputmode="numeric" placeholder="000.000.000-00"><span class="error"></span></label>
+        <label>RG <input name="rg"></label>
+        <label>Data de nascimento <input name="nascimento" type="date"></label>
+        <label>Sexo
+          <select name="sexo"><option value=""></option><option value="masculino">Masculino</option><option value="feminino">Feminino</option><option value="outro">Outro</option></select></label>
+        <label>Estado civil
+          <select name="estadoCivil"><option value=""></option><option value="solteiro">Solteiro(a)</option><option value="casado">Casado(a)</option><option value="divorciado">Divorciado(a)</option><option value="viuvo">Viúvo(a)</option><option value="uniao">União estável</option></select></label>
+        <label>Nacionalidade <input name="nacionalidade"></label>
+        <label class="w6">Nome da mãe <input name="nomeMae"></label>
+      </div>
+    </section>
+    <section>
+      <h2>Contato</h2>
+      <div class="grid">
+        <label>E-mail <input name="email" type="email"><span class="error"></span></label>
+        <label>Celular com DDD <input name="telefone" inputmode="numeric" placeholder="(00) 00000-0000"><span class="error"></span></label>
+      </div>
+    </section>
+    <section>
+      <h2>Endereço</h2>
+      <div class="grid">
+        <label class="w2">CEP <input name="cep" inputmode="numeric" placeholder="00000-000"><span class="error"></span></label>
+        <label class="w4">Rua ou avenida <input name="endereco"></label>
+        <label class="w2">Número <input name="numero"></label>
+        <label class="w4">Complemento <input name="complemento"></label>
+        <label class="w2">Bairro <input name="bairro"></label>
+        <label class="w2">Cidade <input name="cidade"></label>
+        <label class="w2">Estado <select name="estado"><option value=""></option></select></label>
+        <label class="w6">País <input name="pais" value="Brasil"></label>
+      </div>
+    </section>
+    <section>
+      <h2>Trabalho</h2>
+      <div class="grid">
+        <label class="w6">Profissão <input name="profissao"></label>
+        <label>Empresa <input name="empresa"></label>
+        <label>CNPJ <input name="cnpj" inputmode="numeric" placeholder="00.000.000/0000-00"><span class="error"></span></label>
+      </div>
+    </section>
+    <div class="bar">
+      <button class="go">Salvar</button>
+      <span role="status" id="status"></span>
+      <button type="button" id="clear" class="danger">Apagar tudo</button>
+    </div>
+  </form>
+</main>
+<script type="module" src="options.js"></script>
+</body>
+</html>

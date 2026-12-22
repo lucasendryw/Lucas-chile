@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Preenche Fácil",
+  "version": "1.0.0",
+  "description": "Encontra os campos do formulário (nome, e-mail, CPF, nascimento, endereço...) e preenche com os seus dados.",
+  "minimum_chrome_version": "116",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": { "default_popup": "popup.html", "default_title": "Preencher esta página" },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "commands": {
+    "preencher": {
+      "suggested_key": { "default": "Alt+Shift+P" },
+      "description": "Preencher a página atual"
+    }
+  },
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" }
+}
