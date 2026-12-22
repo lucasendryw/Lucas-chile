@@ -90,7 +90,7 @@ const SITE = { outlook: 'outlook.live.com', gmail: 'mail.google.com' };
 const RESULTS = {
   ok: () => 'Conectado. Os códigos serão buscados sozinhos.',
   'no-login': (site) => `Não consegui abrir seu e-mail. Entre em ${site} neste Chrome e conecte de novo.`,
-  'no-list': (site) => `Abri ${site}, mas não consegui ler a lista de mensagens.`,
+  'no-list': (site) => `Não consegui ler a lista de mensagens. Abra ${site} numa aba, espere os e-mails aparecerem, deixe a aba aberta e conecte de novo.`,
   'other-account': (site) => `Em ${site} está aberta outra conta. Entre com o e-mail cadastrado acima e conecte de novo.`,
 };
 const savedEmail = async () => (await getProfile()).email;

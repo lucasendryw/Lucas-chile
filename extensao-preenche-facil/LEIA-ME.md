@@ -20,10 +20,12 @@ Se o atalho não funcionar, defina outro em `chrome://extensions/shortcuts`.
 
 1. Entre no seu e-mail neste Chrome: `outlook.live.com` (Outlook e Hotmail) ou `mail.google.com`.
 2. Em **Meus dados**, salve seu e-mail e clique em **Conectar ao meu e-mail**. O Chrome pede a permissão.
-3. Preencha o cadastro com a extensão. Quando o mesmo site mostrar o campo do código, ela procura por até 1 minuto e preenche. Se não começar sozinha, clique no ícone.
+3. Preencha o cadastro com a extensão. Quando o mesmo site mostrar o campo do código, ela procura por até 1 minuto e meio e preenche. Se não começar sozinha, clique no ícone.
 
 - Só entra sozinho o código cujo remetente tem o mesmo domínio do site. Nos outros casos, a extensão mostra código e remetente e você decide. **Se o remetente não tiver a ver com o site, não use**: pode ser golpe.
-- Só olha e-mails dos últimos 10 minutos. Pode abrir por instantes uma aba ou janelinha do e-mail e marcar como lida a mensagem do código.
+- No Outlook, olha os 3 primeiros e-mails de Destaques, depois de Outros e do Lixo Eletrônico. No Gmail, da entrada e do spam. Só depois olha os seguintes.
+- Só olha e-mails dos últimos 10 minutos. Pode marcar como lida a mensagem do código.
+- No Outlook, usa por script a aba que já estiver aberta. Se não houver, cria uma aba fixada e reaproveita sempre a mesma. Se você estiver escrevendo um e-mail nela, só lê o que está na tela.
 - Não funciona com SMS, Yahoo e outros e-mails.
 - No Outlook, a extensão usa a conta que estiver aberta. Deixe aberta a mesma que você cadastrou.
 

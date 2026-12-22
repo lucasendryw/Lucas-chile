@@ -19,19 +19,19 @@ async function ask(type, data) {
 const CODE_ERRORS = {
   'no-email': ['Falta o seu e-mail', 'Cadastre seu e-mail em "Editar meus dados".'],
   'no-login': ['Não consegui abrir seu e-mail', 'Entre no seu Outlook ou Gmail neste Chrome e tente de novo.'],
-  'no-list': ['Não consegui ler seu e-mail', 'A caixa de entrada abriu, mas não achei a lista de mensagens.'],
+  'no-list': ['Não consegui ler seu e-mail', 'Abra outlook.live.com numa aba, espere os e-mails aparecerem, deixe a aba aberta e tente de novo.'],
   unsupported: ['E-mail não suportado', 'Por enquanto só funciona com Outlook, Hotmail e Gmail.'],
   'other-account': ['O e-mail aberto é de outra conta', 'Entre com o e-mail que você cadastrou e tente de novo.'],
-  timeout: ['O código não chegou', 'Peça o código de novo no site e tente outra vez. Veja também a caixa de spam.'],
+  timeout: ['O código não chegou', 'Peça o código de novo no site e tente outra vez.'],
 };
 
 async function searchCode(tabId, host, length) {
-  show('Procurando o código no seu e-mail…', 'Pode levar até 1 minuto. Se fechar esta janela, continuo procurando.');
+  show('Procurando o código no seu e-mail…', 'Olho os 3 primeiros e-mails de cada pasta. Pode levar até 1 minuto e meio. Se fechar esta janela, continuo procurando.');
   const hit = await ask('findCode', { tabId, host, length });
   if (hit.error) return show(...CODE_ERRORS[hit.error]);
-  if (hit.filled) return show('Código preenchido', `Enviado por ${hit.from}.`, { code: hit.code });
+  if (hit.filled) return show('Código preenchido', `Enviado por ${hit.from}. Estava em ${hit.folder}.`, { code: hit.code });
   if (hit.match) return show('Achei o código, mas não consegui preencher', 'Digite no site:', { code: hit.code });
-  show('Este código é deste site?', `Quem enviou foi ${hit.from}, e você está em ${host}. Se não reconhecer, não use.`, { code: hit.code });
+  show('Este código é deste site?', `Quem enviou foi ${hit.from} (em ${hit.folder}), e você está em ${host}. Se não reconhecer, não use.`, { code: hit.code });
   $('use').hidden = false;
   $('use').onclick = async () => {
     $('use').hidden = true;
