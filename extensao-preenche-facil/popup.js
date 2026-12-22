@@ -22,7 +22,7 @@ const CODE_ERRORS = {
   'no-list': ['Não consegui ler seu e-mail', 'Abra outlook.live.com numa aba, espere os e-mails aparecerem, deixe a aba aberta e tente de novo.'],
   unsupported: ['E-mail não suportado', 'Por enquanto só funciona com Outlook, Hotmail e Gmail.'],
   'other-account': ['O e-mail aberto é de outra conta', 'Entre com o e-mail que você cadastrou e tente de novo.'],
-  timeout: ['O código não chegou', 'Peça o código de novo no site e tente outra vez.'],
+  timeout: ['O código não chegou', 'Só uso e-mails dos últimos 2 minutos. Peça um código novo no site e tente outra vez.'],
 };
 
 async function searchCode(tabId, host, length) {

@@ -24,7 +24,7 @@ Se o atalho não funcionar, defina outro em `chrome://extensions/shortcuts`.
 
 - Só entra sozinho o código cujo remetente tem o mesmo domínio do site. Nos outros casos, a extensão mostra código e remetente e você decide. **Se o remetente não tiver a ver com o site, não use**: pode ser golpe.
 - No Outlook, olha os 3 primeiros e-mails de Destaques, depois de Outros e do Lixo Eletrônico. No Gmail, da entrada e do spam. Só depois olha os seguintes.
-- Só olha e-mails dos últimos 10 minutos. Pode marcar como lida a mensagem do código.
+- Só olha e-mails dos últimos 2 minutos. Pode marcar como lida a mensagem do código.
 - No Outlook, usa por script a aba que já estiver aberta. Se não houver, cria uma aba fixada e reaproveita sempre a mesma. Se você estiver escrevendo um e-mail nela, só lê o que está na tela.
 - Não funciona com SMS, Yahoo e outros e-mails.
 - No Outlook, a extensão usa a conta que estiver aberta. Deixe aberta a mesma que você cadastrou.

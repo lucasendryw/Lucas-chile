@@ -3,7 +3,7 @@
 // Gmail: usa o feed, sem abrir nada; se o Google recusar, lê uma aba em segundo plano.
 import { extractCode, looksLikeCodeMail, senderMatchesSite } from './codes.js';
 
-const MAX_AGE_MIN = 10;
+const MAX_AGE_MIN = 2;
 const TOP = 3; // em cada pasta, os 3 primeiros e-mails têm prioridade
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
