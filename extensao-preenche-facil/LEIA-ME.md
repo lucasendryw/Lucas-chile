@@ -14,9 +14,20 @@ Extensão do Chrome que reconhece os campos de um formulário e preenche com os 
 Na página do formulário, clique no ícone da extensão ou aperte `Alt+Shift+P`.
 Se o atalho não funcionar, defina outro em `chrome://extensions/shortcuts`.
 
+## Códigos por e-mail (Outlook, Hotmail e Gmail)
+
+1. Entre no seu e-mail neste Chrome: `outlook.live.com` (Outlook e Hotmail) ou `mail.google.com`.
+2. Em **Meus dados**, salve seu e-mail e clique em **Conectar ao meu e-mail**. O Chrome pede a permissão.
+3. Preencha o cadastro com a extensão. Quando o mesmo site mostrar o campo do código, ela procura por até 1 minuto e preenche. Se não começar sozinha, clique no ícone.
+
+- Só entra sozinho o código cujo remetente tem o mesmo domínio do site. Nos outros casos, a extensão mostra código e remetente e você decide. **Se o remetente não tiver a ver com o site, não use**: pode ser golpe.
+- Só olha e-mails dos últimos 10 minutos. Pode abrir por instantes uma aba ou janelinha do e-mail e marcar como lida a mensagem do código.
+- Não funciona com SMS, Yahoo e outros e-mails.
+- No Outlook, a extensão usa a conta que estiver aberta. Deixe aberta a mesma que você cadastrou.
+
 ## Como se comporta
 
-- Só age quando você aciona e nunca envia o formulário.
+- Só age quando você aciona e nunca envia o formulário. Com o e-mail conectado, espera o campo do código por até 10 minutos na mesma aba e no mesmo site.
 - Não mexe em campos que já têm algo escrito.
 - Ignora senha, cartão, campos invisíveis e dados de outras pessoas (cônjuge, responsável etc.).
 - Os dados ficam só neste navegador, sem criptografia própria: quem usa o seu perfil do Chrome consegue vê-los.

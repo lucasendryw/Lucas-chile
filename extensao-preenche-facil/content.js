@@ -56,6 +56,10 @@
     ['nome', /\b(nome|name)\b/],
   ];
 
+  // Campo de código enviado por e-mail ("código de segurança" de cartão fica de fora).
+  const CODE = /\b(codigo|code|otp|token|passcode)\b/;
+  const NOT_CODE = /\b(postal|zip|cep|area|pais|country|ddd|ddi|cartao|card|cvv|cvc|csc|cupom|coupon|promo\w*|desconto|discount|voucher|convite|invite|indicacao|referral|produto|product|barras|cliente|rastreio|banco|sms|autenticador|authenticator|backup)\b/;
+
   const AUTOCOMPLETE = {
     name: 'nome', 'given-name': 'primeiroNome', 'family-name': 'sobrenome', email: 'email',
     tel: 'telefone', 'tel-national': 'telefone', 'tel-local': 'telefoneLocal',
@@ -180,14 +184,42 @@
     return RULES.find(([, re]) => re.test(text))?.[0];
   }
 
+  const labelOf = (el) =>
+    [...(el.labels || [])].map(textOf).join(' ') || byIds(el, 'aria-labelledby') || el.getAttribute('aria-label') || '';
+
+  function isCodeField(el) {
+    if (!['text', 'tel', 'number'].includes(el.type)) return false;
+    const autocomplete = (el.getAttribute('autocomplete') || '').toLowerCase();
+    if (autocomplete.includes('one-time-code')) return true;
+    if (/cc-/.test(autocomplete)) return false;
+    const own = [labelOf(el), el.placeholder, el.getAttribute('name'), el.id, el.title].map(norm);
+    const texts = own.some(Boolean) ? own : [norm(nearby(el))];
+    if (!texts.some((t) => CODE.test(t)) || texts.some((t) => NOT_CODE.test(t))) return false;
+    return !/seguranca|security/.test(texts.join(' ')) || !document.querySelector('[autocomplete^="cc-"], [name*="card" i], [name*="cartao" i], [id*="card" i]');
+  }
+
+  // Devolve o campo único ou os quadradinhos de um dígito cada.
+  function codeFields() {
+    const inputs = collect().filter((el) => el.tagName === 'INPUT' && ['text', 'tel', 'number'].includes(el.type) && usable(el));
+    const singles = inputs.filter((el) => el.maxLength === 1 || (el.type === 'number' && el.max === '9'));
+    if (singles.length >= 4 && singles.length <= 8 && /c[oó]digo|\bcode\b|\botp\b/i.test(document.body.innerText)) return singles;
+    const marked = inputs.filter(isCodeField);
+    return marked.length >= 4 && marked.length <= 8 ? marked : marked.slice(0, 1);
+  }
+  const codeLength = (els) => {
+    if (els.length > 1) return els.length;
+    return els[0].maxLength >= 4 && els[0].maxLength <= 8 ? els[0].maxLength : 0;
+  };
+
   function classify(el) {
+    if (isCodeField(el)) return null;
     const tokens = (el.getAttribute('autocomplete') || '').toLowerCase().split(/\s+/);
     if (tokens.some((t) => /^cc-|password$|^one-time-code$/.test(t))) return null;
 
     const radio = el.type === 'radio';
     const label = radio
       ? groupText(el)
-      : [...(el.labels || [])].map(textOf).join(' ') || byIds(el, 'aria-labelledby') || el.getAttribute('aria-label') || '';
+      : labelOf(el);
     // Nomes internos muito curtos ("n", "dd") não dizem nada confiável.
     const internal = [el.getAttribute('name'), el.id].map((s) => (/^.{0,2}$/.test(s || '') && !/^(uf|rg)$/i.test(s || '') ? '' : s));
     const strong = [label, el.placeholder, ...internal, el.title].map(norm);
@@ -412,11 +444,52 @@
     }
     const names = [...filled.values()];
     if (names.length) toast(`Preenche Fácil: ${names.length} ${names.length === 1 ? 'campo preenchido' : 'campos preenchidos'}. Confira antes de enviar.`);
-    return { filled: names, missing: [...missing] };
+    const code = codeFields();
+    return { filled: names, missing: [...missing], code: code.length ? { length: codeLength(code) } : null, host: location.hostname };
+  }
+
+  async function fillCode(code, host) {
+    if (location.hostname !== host) return false;
+    const count = codeFields().length;
+    if (!count) return false;
+    if (count > 1) {
+      if (code.length !== count) return false;
+      for (let i = 0; i < count; i++) {
+        const el = codeFields()[i]; // o site pode redesenhar os quadradinhos a cada dígito
+        if (!el) break; // alguns sites já avançam sozinhos no último
+        typeInto(el, code[i]);
+        mark(el);
+        await wait(40);
+      }
+    } else {
+      const [el] = codeFields();
+      // maxLength pode ser maior que o código; só não pode cortar.
+      if (el.maxLength > 0 && el.maxLength < code.length) return false;
+      typeInto(el, code);
+      mark(el);
+    }
+    toast('Preenche Fácil: código do e-mail preenchido.');
+    return true;
+  }
+
+  // Espera a página mostrar um campo de código vazio e avisa a extensão, uma vez.
+  let watching = 0;
+  function watch(ms) {
+    clearInterval(watching);
+    const until = Date.now() + ms;
+    watching = setInterval(() => {
+      if (Date.now() > until || !chrome.runtime?.id) return clearInterval(watching);
+      const els = codeFields();
+      if (!els.length || els.some((el) => el.value.trim())) return;
+      clearInterval(watching);
+      chrome.runtime.sendMessage({ type: 'codeField', length: codeLength(els) }).catch(() => {});
+      toast('Preenche Fácil: procurando o código no seu e-mail…');
+    }, 1000);
   }
 
   let running = null;
   globalThis.__preencheFacil = {
+    fillCode, watch, toast,
     fill: (profile) => (running ??= run(profile).finally(() => { running = null; })),
   };
 })();

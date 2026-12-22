@@ -1,4 +1,5 @@
 import { getProfile } from './fill.js';
+import { connect, disconnect, isConnected, providerOf } from './mail.js';
 
 const form = document.getElementById('form');
 const status = document.getElementById('status');
@@ -70,6 +71,7 @@ form.addEventListener('submit', async (e) => {
   const profile = Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, v.trim()]));
   await chrome.storage.local.set({ profile });
   status.textContent = 'Dados salvos.';
+  showMail();
 });
 
 document.getElementById('clear').onclick = async () => {
@@ -80,3 +82,41 @@ document.getElementById('clear').onclick = async () => {
 };
 
 for (const [k, v] of Object.entries(await getProfile())) if (form.elements[k]) form.elements[k].value = v;
+
+// ---------- E-mail ----------
+const mail = document.getElementById('mail');
+const mailStatus = document.getElementById('mailStatus');
+const SITE = { outlook: 'outlook.live.com', gmail: 'mail.google.com' };
+const RESULTS = {
+  ok: () => 'Conectado. Os códigos serão buscados sozinhos.',
+  'no-login': (site) => `Não consegui abrir seu e-mail. Entre em ${site} neste Chrome e conecte de novo.`,
+  'no-list': (site) => `Abri ${site}, mas não consegui ler a lista de mensagens.`,
+  'other-account': (site) => `Em ${site} está aberta outra conta. Entre com o e-mail cadastrado acima e conecte de novo.`,
+};
+const savedEmail = async () => (await getProfile()).email;
+
+async function showMail() {
+  const on = await isConnected(await savedEmail());
+  mail.textContent = on ? 'Desconectar do meu e-mail' : 'Conectar ao meu e-mail';
+  return on;
+}
+mail.onclick = async () => {
+  const email = await savedEmail();
+  if (await isConnected(email)) {
+    await disconnect();
+    mailStatus.textContent = 'Desconectado.';
+    return showMail();
+  }
+  if (!email) { mailStatus.textContent = 'Primeiro preencha seu e-mail e clique em Salvar.'; return; }
+  const provider = providerOf(email);
+  if (!provider) { mailStatus.textContent = 'Por enquanto só funciona com Outlook, Hotmail e Gmail.'; return; }
+  if (!(await connect(email))) { mailStatus.textContent = 'Sem a sua permissão não consigo ler os códigos.'; return; }
+  mail.disabled = true;
+  mailStatus.textContent = 'Testando o acesso. Pode levar até 1 minuto…';
+  const res = await chrome.runtime.sendMessage({ type: 'testMail', email });
+  if (res?.value !== 'ok') await disconnect();
+  mailStatus.textContent = RESULTS[res?.value]?.(SITE[provider]) ?? 'Não consegui testar. Tente de novo.';
+  mail.disabled = false;
+  showMail();
+};
+if (await showMail()) mailStatus.textContent = 'Conectado.';

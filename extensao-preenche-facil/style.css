@@ -24,3 +24,7 @@ input, select { width:100%; font:15px system-ui, sans-serif; padding:9px 11px; b
 .bar { position:sticky; bottom:0; background:var(--bg); display:flex; gap:12px; align-items:center; padding:14px 0; border-top:1px solid var(--line); }
 .bar [role=status] { flex:1; }
 @media (max-width:560px) { label, label.w4, label.w2 { grid-column:span 6; } .bar { flex-wrap:wrap; } }
+.mail { display:flex; gap:12px; align-items:center; margin-top:14px; } .mail span { flex:1; }
+.popup .code { font-size:1.6rem; font-weight:700; letter-spacing:.12em; }
+.popup p { overflow-wrap:anywhere; }
+[hidden] { display:none !important; }

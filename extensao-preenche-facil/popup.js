@@ -1,15 +1,47 @@
-import { getProfile, hasData, fillTab } from './fill.js';
+import { getProfile, hasData } from './fill.js';
 
 const $ = (id) => document.getElementById(id);
 
-function show(title, detail = '', missing = []) {
+function show(title, detail = '', { missing = [], code = '' } = {}) {
   $('title').textContent = title;
   $('detail').textContent = detail;
+  $('code').textContent = code;
+  $('code').hidden = !code;
   $('missing').replaceChildren(...missing.map((m) => Object.assign(document.createElement('li'), { textContent: m })));
 }
 
+async function ask(type, data) {
+  const res = await chrome.runtime.sendMessage({ type, ...data });
+  if (!res || res.failed) throw new Error(res?.failed);
+  return res.value;
+}
+
+const CODE_ERRORS = {
+  'no-email': ['Falta o seu e-mail', 'Cadastre seu e-mail em "Editar meus dados".'],
+  'no-login': ['Não consegui abrir seu e-mail', 'Entre no seu Outlook ou Gmail neste Chrome e tente de novo.'],
+  'no-list': ['Não consegui ler seu e-mail', 'A caixa de entrada abriu, mas não achei a lista de mensagens.'],
+  unsupported: ['E-mail não suportado', 'Por enquanto só funciona com Outlook, Hotmail e Gmail.'],
+  'other-account': ['O e-mail aberto é de outra conta', 'Entre com o e-mail que você cadastrou e tente de novo.'],
+  timeout: ['O código não chegou', 'Peça o código de novo no site e tente outra vez. Veja também a caixa de spam.'],
+};
+
+async function searchCode(tabId, host, length) {
+  show('Procurando o código no seu e-mail…', 'Pode levar até 1 minuto. Se fechar esta janela, continuo procurando.');
+  const hit = await ask('findCode', { tabId, host, length });
+  if (hit.error) return show(...CODE_ERRORS[hit.error]);
+  if (hit.filled) return show('Código preenchido', `Enviado por ${hit.from}.`, { code: hit.code });
+  if (hit.match) return show('Achei o código, mas não consegui preencher', 'Digite no site:', { code: hit.code });
+  show('Este código é deste site?', `Quem enviou foi ${hit.from}, e você está em ${host}. Se não reconhecer, não use.`, { code: hit.code });
+  $('use').hidden = false;
+  $('use').onclick = async () => {
+    $('use').hidden = true;
+    const ok = await ask('useCode', { tabId, host, code: hit.code }).catch(() => false);
+    show(ok ? 'Código preenchido' : 'Não consegui preencher', ok ? '' : 'Digite no site:', { code: hit.code });
+  };
+}
+
 async function fill() {
-  $('again').hidden = true;
+  $('again').hidden = $('use').hidden = true;
   const profile = await getProfile();
   if (!hasData(profile)) {
     $('edit').textContent = 'Cadastrar meus dados';
@@ -19,13 +51,19 @@ async function fill() {
   show('Analisando a página…');
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   try {
-    const { filled, missing } = await fillTab(tab.id, profile);
+    const { filled, missing, code, connected, host } = await ask('fill', { tabId: tab.id });
     const n = filled.length;
-    const title = n ? `${n} ${n === 1 ? 'campo preenchido' : 'campos preenchidos'}` : 'Nenhum campo para preencher';
-    const detail = missing.length
-      ? 'A página também pede dados que você ainda não cadastrou:'
-      : n ? 'Confira antes de enviar o formulário.' : 'Não achei campos vazios que eu reconheça nesta página.';
-    show(title, detail, missing);
+    if (code && connected) {
+      await searchCode(tab.id, host, code.length);
+    } else if (code && !n) {
+      show('Esta página pede um código', 'Para eu buscar no seu e-mail, conecte-o em "Editar meus dados".');
+    } else {
+      const title = n ? `${n} ${n === 1 ? 'campo preenchido' : 'campos preenchidos'}` : 'Nenhum campo para preencher';
+      const detail = missing.length
+        ? 'A página também pede dados que você ainda não cadastrou:'
+        : n ? 'Confira antes de enviar o formulário.' : 'Não achei campos vazios que eu reconheça nesta página.';
+      show(title, detail, { missing });
+    }
     $('again').hidden = false;
   } catch {
     show('Não consigo preencher aqui', 'O Chrome bloqueia extensões em algumas páginas, como as configurações do navegador e a Chrome Web Store.');
