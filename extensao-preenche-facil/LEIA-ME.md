@@ -4,6 +4,8 @@ Extensão do Chrome que reconhece os campos de um formulário e preenche com os 
 
 ## Instalar
 
+No Windows, use o instalador da pasta `instalador-preenche-facil`, que também atualiza sozinho. À mão:
+
 1. Baixe esta pasta (se vier em `.zip`, extraia) e guarde num lugar fixo.
 2. Abra `chrome://extensions` e ligue o **Modo do desenvolvedor**, no canto superior direito.
 3. Clique em **Carregar sem compactação** e escolha a pasta `extensao-preenche-facil`.

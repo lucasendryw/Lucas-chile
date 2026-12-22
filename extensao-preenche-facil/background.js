@@ -65,6 +65,18 @@ async function fillPage(tabId, profile) {
   return result;
 }
 
+// ---------- Atualização ----------
+// O instalador troca os arquivos na pasta; aqui a extensão percebe e se recarrega.
+chrome.alarms.create('atualizar', { periodInMinutes: 15 });
+chrome.alarms.onAlarm.addListener(async ({ name }) => {
+  if (name !== 'atualizar' || searching.size) return;
+  const onDisk = await fetch(chrome.runtime.getURL('manifest.json'), { cache: 'no-store' }).then((r) => r.json()).catch(() => null);
+  if (!onDisk || onDisk.version === chrome.runtime.getManifest().version) return;
+  // Com a tela de dados aberta, espera: recarregar perderia o que está sendo digitado.
+  const open = await chrome.runtime.getContexts({ contextTypes: ['TAB', 'POPUP'] });
+  if (!open.length) chrome.runtime.reload();
+});
+
 // ---------- Entradas ----------
 chrome.commands.onCommand.addListener(async (command, tab) => {
   if (command !== 'preencher' || !tab?.id) return;
