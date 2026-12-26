@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b3a8f">
+  <title>Prospecta</title>
+  <link rel="icon" href="/icone.svg">
+  <link rel="preload" href="/overpass.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/estilo.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topo" id="topo" hidden>
+    <a class="marca" href="#inicio">Prospecta</a>
+    <nav aria-label="Principal">
+      <a href="#prospectar">Prospectar</a>
+      <a href="#leads">Meus leads <span class="conta" data-total-leads hidden></span></a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="tela-entrar" class="entrar" hidden>
+      <h1>Prospecta</h1>
+      <form id="form-entrar">
+        <label for="senha">Senha</label>
+        <input id="senha" type="password" autocomplete="current-password" required>
+        <button class="botao" type="submit">Entrar</button>
+        <p class="erro" role="alert" id="erro-entrar"></p>
+      </form>
+    </section>
+
+    <section id="tela-inicio" class="inicio" hidden>
+      <h1 class="so-leitor">Início</h1>
+      <a class="placa placa-azul" href="#prospectar">
+        <span class="placa-nome">Prospectar</span>
+        <span class="placa-info">Achar empresas sem site</span>
+      </a>
+      <a class="placa placa-branca" href="#leads">
+        <span class="placa-nome">Meus leads</span>
+        <span class="placa-info" id="info-leads">Empresas que você guardou</span>
+      </a>
+    </section>
+
+    <section id="tela-prospectar" hidden>
+      <h1>Prospectar</h1>
+      <form id="form-busca" class="busca">
+        <div>
+          <label for="tipo">Tipo de empresa</label>
+          <input id="tipo" list="sugestoes" placeholder="Clínica odontológica" autocomplete="off" enterkeyhint="next" required maxlength="200">
+          <datalist id="sugestoes">
+            <option>Restaurante</option><option>Dentista</option><option>Mercado</option>
+            <option>Clínica odontológica</option><option>Pet shop</option><option>Salão de beleza</option>
+            <option>Barbearia</option><option>Academia</option><option>Oficina mecânica</option>
+          </datalist>
+        </div>
+        <div>
+          <label for="local">Local</label>
+          <input id="local" placeholder="Belém, PA" autocomplete="off" enterkeyhint="search" required maxlength="200">
+        </div>
+        <button class="botao" type="submit" id="buscar">Buscar</button>
+      </form>
+      <p class="erro" role="alert" id="erro-busca"></p>
+      <div id="resultado" hidden>
+        <div class="resumo">
+          <div>
+            <h2 id="resumo-titulo"></h2>
+            <p id="resumo-info" aria-live="polite"></p>
+          </div>
+          <button class="botao botao-leve" type="button" id="guardar-todas">Guardar todas</button>
+        </div>
+        <div class="andamento" id="andamento" hidden><span></span></div>
+        <ul class="lista" id="lista-busca"></ul>
+        <div class="mais" id="mais" hidden>
+          <p>Ainda há partes do mapa para olhar.</p>
+          <button class="botao" type="button" id="continuar">Continuar procurando</button>
+        </div>
+        <p class="fonte">Dados: Google Maps</p>
+      </div>
+    </section>
+
+    <section id="tela-leads" hidden>
+      <h1>Meus leads</h1>
+      <p class="erro" role="alert" id="erro-leads"></p>
+      <div id="leads-vazio" class="vazio" hidden>
+        <p>Você ainda não guardou nenhuma empresa.</p>
+        <a class="botao" href="#prospectar">Prospectar</a>
+      </div>
+      <div id="leads-cheio" hidden>
+        <label for="filtro" class="so-leitor">Procurar nos meus leads</label>
+        <input id="filtro" type="search" placeholder="Procurar por nome, ramo ou bairro" autocomplete="off">
+        <ul class="lista" id="lista-leads"></ul>
+        <p class="fonte">Dados: Google Maps</p>
+      </div>
+    </section>
+  </main>
+
+  <template id="modelo-empresa">
+    <li class="empresa">
+      <div class="dados">
+        <h3></h3>
+        <p class="ramo"></p>
+        <p class="endereco"></p>
+        <p class="rede"></p>
+      </div>
+      <div class="acoes"></div>
+    </li>
+  </template>
+</body>
+</html>
