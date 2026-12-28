@@ -1,6 +1,5 @@
 {
   "tecla": "F9",
-  "modelo_transcricao": "large-v3-turbo",
   "usar_claude": true,
   "modelo_claude": "opus",
   "nomes": []

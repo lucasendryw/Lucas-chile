@@ -1,6 +1,5 @@
 $ErrorActionPreference = 'Stop'
-Set-Location $PSScriptRoot
-$python = Join-Path $PSScriptRoot '.venv\Scripts\python.exe'
+$pasta = $PSScriptRoot
 $bin = Join-Path $env:USERPROFILE '.local\bin'
 
 function Conferir($oque) { if ($LASTEXITCODE -ne 0) { throw "Falhou: $oque" } }
@@ -13,6 +12,24 @@ function Achar($nome) {
 function Ligado { return ((& $claude auth status 2>$null) -join '') -match '"loggedIn":\s*true' }
 
 try {
+    # Ja instalado em outra pasta? Entao atualiza la, sem mexer no config.json da pessoa.
+    $shell = New-Object -ComObject WScript.Shell
+    $antigo = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Ditado WhatsApp.lnk'
+    if (Test-Path $antigo) {
+        $instalado = $shell.CreateShortcut($antigo).WorkingDirectory
+        if ($instalado -and (Test-Path (Join-Path $instalado 'ditado.py'))) { $pasta = $instalado }
+    }
+    Get-CimInstance Win32_Process -Filter "Name='pythonw.exe'" |
+        Where-Object { $_.CommandLine -like '*ditado.py*' } |
+        ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+    if ($pasta -ne $PSScriptRoot) {
+        Write-Host "Atualizando o ditado em $pasta" -ForegroundColor Cyan
+        Get-ChildItem $PSScriptRoot -File | Where-Object { $_.Name -ne 'config.json' } |
+            Copy-Item -Destination $pasta -Force
+    }
+    Set-Location $pasta
+    $python = Join-Path $pasta '.venv\Scripts\python.exe'
+
     Write-Host "`n[1/4] Preparando o Python..." -ForegroundColor Cyan
     $uv = Achar 'uv'
     if (-not $uv) {
@@ -23,7 +40,7 @@ try {
     & $uv venv --python 3.12 --allow-existing .venv; Conferir 'criar o ambiente'
     & $uv pip install --python $python -r requirements.txt; Conferir 'instalar os componentes'
 
-    Write-Host "`n[2/4] Baixando o modelo de voz (1,6 GB, so na primeira vez)..." -ForegroundColor Cyan
+    Write-Host "`n[2/4] Baixando o modelo de voz (650 MB, so na primeira vez)..." -ForegroundColor Cyan
     & $python ditado.py --preparar
     if ($LASTEXITCODE -ne 0) {
         Write-Host 'Instalando o Visual C++ da Microsoft e tentando de novo...'
@@ -59,16 +76,18 @@ try {
     Write-Host "`n[4/4] Criando os atalhos..." -ForegroundColor Cyan
     # Startup e a pasta do que abre junto com o Windows.
     foreach ($lugar in 'Desktop', 'Startup') {
-        $atalho = (New-Object -ComObject WScript.Shell).CreateShortcut(
+        $atalho = $shell.CreateShortcut(
             (Join-Path ([Environment]::GetFolderPath($lugar)) 'Ditado WhatsApp.lnk'))
-        $atalho.TargetPath = Join-Path $PSScriptRoot '.venv\Scripts\pythonw.exe'
-        $atalho.Arguments = '"' + (Join-Path $PSScriptRoot 'ditado.py') + '"'
-        $atalho.WorkingDirectory = $PSScriptRoot
+        $atalho.TargetPath = Join-Path $pasta '.venv\Scripts\pythonw.exe'
+        $atalho.Arguments = '"' + (Join-Path $pasta 'ditado.py') + '"'
+        $atalho.WorkingDirectory = $pasta
         $atalho.IconLocation = "$env:SystemRoot\System32\SndVol.exe,0"
         $atalho.Save()
     }
 
-    Write-Host "`nTudo pronto! Abra o 'Ditado WhatsApp' na area de trabalho. Nas proximas vezes ele abre junto com o Windows." -ForegroundColor Green
+    Start-Process $antigo
+    Write-Host "`nTudo pronto! O ditado ja esta ligado e vai abrir junto com o Windows." -ForegroundColor Green
+    Write-Host 'Clique na caixa de mensagem do WhatsApp e aperte F9 para falar.'
 } catch {
     Write-Host "`n$_" -ForegroundColor Red
     Write-Host 'A instalacao parou. Tire uma foto desta tela para pedir ajuda.'

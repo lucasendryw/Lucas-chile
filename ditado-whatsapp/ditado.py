@@ -1,7 +1,7 @@
 """Ditado para o WhatsApp do Windows.
 
-F9 começa a gravar, F9 de novo para. O texto corrigido aparece na caixa de
-mensagem do WhatsApp; nada é enviado sozinho.
+F9 começa a ouvir e mostra a fala ao vivo; F9 de novo para. O texto corrigido
+aparece na caixa de mensagem do WhatsApp; nada é enviado sozinho.
 """
 import logging
 import os
@@ -15,8 +15,8 @@ from texto import PASTA, TAXA
 
 LIMITE = 10 * 60  # segundos; evita gravar para sempre se a pessoa esquecer
 
-CORES = {"pronto": "#1f2c34", "gravando": "#c62828", "ocupado": "#1f2c34",
-         "ok": "#00795c", "aviso": "#8a5300"}
+CORES = {"gravando": "#c62828", "ocupado": "#1f2c34", "aviso": "#8a5300"}
+FORA_DA_TELA = "+-32000+-32000"
 
 
 class Gravador:
@@ -31,16 +31,21 @@ class Gravador:
                                     callback=lambda dados, *_: self.partes.append(dados.copy()))
         self.fluxo.start()
 
-    def parar(self):
+    def ate_agora(self):
         import numpy as np
 
+        partes = list(self.partes)
+        return np.concatenate(partes)[:, 0] if partes else np.zeros(0, "float32")
+
+    def parar(self):
         fluxo, self.fluxo = self.fluxo, None
         fluxo.stop()
         fluxo.close()
-        return np.concatenate(self.partes)[:, 0] if self.partes else np.zeros(0, "float32")
 
 
 class App:
+    """Fica invisível até a tecla ser apertada; mostra a fala ao vivo e some no fim."""
+
     def __init__(self, config, colar, gravador=None):
         import tkinter as tk
 
@@ -48,52 +53,66 @@ class App:
         self.tecla = config["tecla"].strip().upper()
         self.gravador = gravador or Gravador()
         self.fila = queue.Queue()  # só o fio principal mexe na tela
-        self.estado, self.inicio, self.volta = "carregando", 0, None
+        self.estado, self.inicio, self.sumir = "carregando", 0, None
+        self.terminou = threading.Event()
 
         self.raiz = tk.Tk()
         self.raiz.title("Ditado WhatsApp")
         self.raiz.overrideredirect(True)
         self.raiz.attributes("-topmost", True)
-        self.rotulo = tk.Label(self.raiz, fg="white", font=("Segoe UI", 11), padx=18, pady=9,
-                               cursor="hand2")
+        # Esconder é mandar para fora da tela: reabrir a janela roubaria o cursor do WhatsApp.
+        self.raiz.geometry(FORA_DA_TELA)
+        self.rotulo = tk.Label(self.raiz, fg="white", font=("Segoe UI", 11), padx=16, pady=8,
+                               wraplength=460, justify="left", cursor="hand2")
         self.rotulo.pack()
         self.rotulo.bind("<Button-1>", lambda _: self.alternar())
         menu = tk.Menu(self.raiz, tearoff=0)
         menu.add_command(label="Fechar o ditado", command=self.raiz.destroy)
         self.rotulo.bind("<Button-3>", lambda e: menu.tk_popup(e.x_root, e.y_root))
 
-        self.mostrar("Carregando…", "ocupado")
         threading.Thread(target=self.carregar, daemon=True).start()
         self.raiz.after(50, self.atender)
 
     # ---- tela ----
-    def mostrar(self, frase, cor):
+    def mostrar(self, frase, cor, segundos=None):
+        """Aparece no alto da tela, longe da caixa de mensagem."""
+        if self.sumir:
+            self.raiz.after_cancel(self.sumir)
+            self.sumir = None
         self.rotulo.config(text=frase, bg=CORES[cor])
-        self.raiz.config(bg=CORES[cor])
         self.raiz.update_idletasks()
         largura, altura = self.raiz.winfo_reqwidth(), self.raiz.winfo_reqheight()
         x = (self.raiz.winfo_screenwidth() - largura) // 2
-        self.raiz.geometry(f"{largura}x{altura}+{x}+{self.raiz.winfo_screenheight() - altura - 60}")
+        self.raiz.geometry(f"{largura}x{altura}+{x}+8")
+        if segundos:
+            self.sumir = self.raiz.after(segundos * 1000, self.esconder)
 
-    def descansar(self):
-        self.estado, self.volta = "pronto", None
-        self.mostrar(f"{self.tecla} para falar", "pronto")
+    def esconder(self):
+        self.sumir = None
+        self.raiz.geometry(FORA_DA_TELA)
 
-    def concluir(self, frase, cor, segundos=3):
-        """Mostra o resultado; já aceita gravar de novo."""
+    def ao_vivo(self, fala):
+        if self.estado == "gravando":
+            fim = fala if len(fala) <= 150 else "…" + fala[-150:].split(" ", 1)[-1]
+            self.mostrar(f"●  {fim or 'Pode falar…'}", "gravando")
+
+    def carregou(self):
         self.estado = "pronto"
-        self.mostrar(frase, cor)
-        self.volta = self.raiz.after(segundos * 1000, self.descansar)
+        self.mostrar(f"Ditado ligado. Aperte {self.tecla} para falar.", "ocupado", 4)
+
+    def concluir(self, aviso=None):
+        self.estado = "pronto"
+        if aviso:
+            self.mostrar(aviso, "aviso", 6)
+        else:
+            self.esconder()
 
     def atender(self):
         while not self.fila.empty():
             funcao, args = self.fila.get()
             funcao(*args)
-        if self.estado == "gravando":
-            s = int(time.monotonic() - self.inicio)
-            self.mostrar(f"● Gravando {s // 60}:{s % 60:02d}   {self.tecla} para terminar", "gravando")
-            if s >= LIMITE:
-                self.alternar()
+        if self.estado == "gravando" and time.monotonic() - self.inicio > LIMITE:
+            self.alternar()
         self.raiz.after(50, self.atender)
 
     def pedir(self, funcao, *args):
@@ -101,40 +120,46 @@ class App:
 
     # ---- gravação ----
     def alternar(self):
-        if self.estado == "pronto":
-            if self.volta:
-                self.raiz.after_cancel(self.volta)
-                self.volta = None
+        if self.estado == "carregando":
+            self.mostrar("Ainda carregando, só um instante…", "ocupado", 3)
+        elif self.estado == "pronto":
             try:
                 self.gravador.comecar()
             except Exception:
                 logging.exception("microfone")
-                return self.concluir("Não consegui abrir o microfone. Veja a permissão no Windows.",
-                                     "aviso", 6)
+                return self.concluir("Não consegui abrir o microfone. Veja a permissão no Windows.")
             self.estado, self.inicio = "gravando", time.monotonic()
+            self.terminou.clear()
+            self.ao_vivo("")
+            threading.Thread(target=self.processar, daemon=True).start()
         elif self.estado == "gravando":
             self.estado = "ocupado"
-            self.mostrar("Transcrevendo…", "ocupado")
-            threading.Thread(target=self.processar, daemon=True).start()
+            self.mostrar("Corrigindo…", "ocupado")
+            self.terminou.set()
 
     # ---- trabalho pesado, fora do fio da tela ----
     def carregar(self):
         try:
-            self.transcritor = texto.Transcritor(self.config)
+            self.transcritor = texto.Transcritor()
             self.corretor = texto.Corretor(self.config)
-            self.pedir(self.descansar)
+            self.pedir(self.carregou)
         except Exception:
             logging.exception("carregar")
-            self.pedir(self.mostrar, "Não consegui carregar. Rode o instalar.bat de novo.", "aviso")
+            self.pedir(self.mostrar, "O ditado não carregou. Rode o instalar.bat de novo.",
+                       "aviso", 10)
 
     def processar(self):
+        conversa = None
         try:
-            audio = self.gravador.parar()
-            bruto = self.transcritor.transcrever(audio) if len(audio) > TAXA // 3 else ""
+            conversa = self.corretor.abrir()
+            vivo = texto.AoVivo(self.transcritor.transcrever)
+            while not self.terminou.wait(0.3):
+                self.pedir(self.ao_vivo, vivo.atualizar(self.gravador.ate_agora()))
+            self.gravador.parar()
+            bruto = vivo.atualizar(self.gravador.ate_agora())
             if not bruto:
-                return self.pedir(self.concluir, "Não ouvi nada. Tente de novo.", "aviso")
-            self.pedir(self.mostrar, "Corrigindo…", "ocupado")
-            final, corrigido = self.corretor.corrigir(bruto)
+                return self.pedir(self.concluir, "Não ouvi nada. Tente de novo.")
+            final, corrigido = self.corretor.corrigir(bruto, conversa)
             resultado = self.colar(final)
             if resultado == "sem_whatsapp":
                 aviso = "Abra o WhatsApp e aperte Ctrl+V: o texto está copiado."
@@ -143,11 +168,16 @@ class App:
             elif not corrigido and self.config["usar_claude"]:
                 aviso = "Texto pronto, mas sem a revisão do Claude. Confira com atenção."
             else:
-                return self.pedir(self.concluir, "Pronto! Confira e envie.", "ok")
-            self.pedir(self.concluir, aviso, "aviso", 7)
+                aviso = None
+            self.pedir(self.concluir, aviso)
         except Exception:
             logging.exception("processar")
-            self.pedir(self.concluir, "Algo deu errado. Tente de novo.", "aviso", 5)
+            if self.gravador.fluxo:
+                self.gravador.parar()
+            self.pedir(self.concluir, "Algo deu errado. Tente de novo.")
+        finally:
+            if conversa:
+                conversa.fechar()
 
 
 def preparar():
@@ -155,8 +185,7 @@ def preparar():
     import numpy as np
     import sounddevice as sd
 
-    config = texto.ler_config()
-    texto.Transcritor(config).transcrever(np.zeros(TAXA, "float32"))
+    texto.Transcritor().transcrever(np.zeros(TAXA, "float32"))
     try:
         print("Microfone:", sd.query_devices(kind="input")["name"])
     except Exception:
@@ -177,7 +206,7 @@ def main():
     import janela
 
     if not janela.primeira_copia():
-        return janela.avisar("O ditado já está aberto: procure a plaquinha na parte de baixo da tela.")
+        return janela.avisar("O ditado já está ligado. Aperte a tecla de falar (F9).")
     try:
         config = texto.ler_config()
     except ValueError as erro:

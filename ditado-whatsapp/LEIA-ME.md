@@ -8,28 +8,29 @@ Você fala, e o texto aparece na caixa de mensagem do WhatsApp já pontuado e co
 2. Dê dois cliques em **instalar.bat**. Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações** e depois em **Executar assim mesmo**.
 3. Quando ele perguntar do Claude, responda **S** e entre com a sua conta no navegador.
 
-O instalador baixa cerca de 2 GB, quase tudo do modelo de voz. No fim, aparece o atalho **Ditado WhatsApp** na área de trabalho. Depois disso, ele abre sozinho junto com o Windows.
+O instalador baixa cerca de 1 GB, quase tudo do modelo de voz. No fim, o ditado já fica ligado, e passa a abrir sozinho junto com o Windows.
+
+**Para atualizar:** extraia o zip novo em qualquer lugar e abra o `instalar.bat` dele. Ele encontra a versão instalada, atualiza e mantém o seu `config.json`.
 
 ## Usar
 
-1. Abra o **Ditado WhatsApp**. Uma plaquinha aparece na parte de baixo da tela.
-2. No WhatsApp, abra a conversa e clique na caixa de mensagem.
-3. Aperte **F9**, fale e aperte **F9** de novo. Clicar na plaquinha faz o mesmo.
-4. Espere o "Pronto!", confira e envie.
+1. No WhatsApp, abra a conversa e clique na caixa de mensagem.
+2. Aperte **F9** e fale. O que você diz vai aparecendo no alto da tela.
+3. Aperte **F9** de novo. O texto corrigido cai na caixa de mensagem e o aviso some.
+4. Confira e envie.
 
-Se o texto não cair na caixa, clique nela e aperte **Ctrl+V**: ele sempre fica copiado. Para fechar o ditado, clique na plaquinha com o botão direito.
+Parado, o ditado não mostra nada na tela. Se o texto não cair na caixa, clique nela e aperte **Ctrl+V**: ele sempre fica copiado.
 
-Para ele não abrir mais com o Windows, desligue **Ditado WhatsApp** em Configurações, Aplicativos, Inicialização.
+Para fechar o ditado, aperte F9 e clique com o botão direito no aviso vermelho. Para ele não abrir mais com o Windows, desligue **Ditado WhatsApp** em Configurações, Aplicativos, Inicialização.
 
 ## Ajustar
 
-Abra os arquivos no Bloco de Notas, salve e reabra o ditado.
+Abra os arquivos no Bloco de Notas, salve e abra o atalho **Ditado WhatsApp** de novo, depois de fechar o ditado.
 
 | Em `config.json` | Para que serve |
 | --- | --- |
 | `tecla` | Outra tecla, de `F1` a `F24`. Em alguns notebooks é preciso segurar `Fn`. |
 | `nomes` | Nomes que ele deve escrever certo: `["Marcos", "Fernanda"]` |
-| `modelo_transcricao` | Num computador lento, use `"small"`: mais leve, mas erra mais. |
 | `modelo_claude` | `"opus"`, `"sonnet"` ou `"haiku"` |
 | `usar_claude` | `false` desliga a revisão do Claude |
 
