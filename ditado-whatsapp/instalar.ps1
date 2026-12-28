@@ -56,16 +56,19 @@ try {
         Write-Host 'AVISO: sem o Claude, o texto sai pontuado, mas sem a revisao final.' -ForegroundColor Yellow
     }
 
-    Write-Host "`n[4/4] Criando o atalho..." -ForegroundColor Cyan
-    $atalho = (New-Object -ComObject WScript.Shell).CreateShortcut(
-        (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Ditado WhatsApp.lnk'))
-    $atalho.TargetPath = Join-Path $PSScriptRoot '.venv\Scripts\pythonw.exe'
-    $atalho.Arguments = '"' + (Join-Path $PSScriptRoot 'ditado.py') + '"'
-    $atalho.WorkingDirectory = $PSScriptRoot
-    $atalho.IconLocation = "$env:SystemRoot\System32\SndVol.exe,0"
-    $atalho.Save()
+    Write-Host "`n[4/4] Criando os atalhos..." -ForegroundColor Cyan
+    # Startup e a pasta do que abre junto com o Windows.
+    foreach ($lugar in 'Desktop', 'Startup') {
+        $atalho = (New-Object -ComObject WScript.Shell).CreateShortcut(
+            (Join-Path ([Environment]::GetFolderPath($lugar)) 'Ditado WhatsApp.lnk'))
+        $atalho.TargetPath = Join-Path $PSScriptRoot '.venv\Scripts\pythonw.exe'
+        $atalho.Arguments = '"' + (Join-Path $PSScriptRoot 'ditado.py') + '"'
+        $atalho.WorkingDirectory = $PSScriptRoot
+        $atalho.IconLocation = "$env:SystemRoot\System32\SndVol.exe,0"
+        $atalho.Save()
+    }
 
-    Write-Host "`nTudo pronto! Abra o 'Ditado WhatsApp' na area de trabalho." -ForegroundColor Green
+    Write-Host "`nTudo pronto! Abra o 'Ditado WhatsApp' na area de trabalho. Nas proximas vezes ele abre junto com o Windows." -ForegroundColor Green
 } catch {
     Write-Host "`n$_" -ForegroundColor Red
     Write-Host 'A instalacao parou. Tire uma foto desta tela para pedir ajuda.'

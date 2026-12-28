@@ -8,7 +8,7 @@ Você fala, e o texto aparece na caixa de mensagem do WhatsApp já pontuado e co
 2. Dê dois cliques em **instalar.bat**. Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações** e depois em **Executar assim mesmo**.
 3. Quando ele perguntar do Claude, responda **S** e entre com a sua conta no navegador.
 
-O instalador baixa cerca de 2 GB, quase tudo do modelo de voz. No fim, aparece o atalho **Ditado WhatsApp** na área de trabalho.
+O instalador baixa cerca de 2 GB, quase tudo do modelo de voz. No fim, aparece o atalho **Ditado WhatsApp** na área de trabalho. Depois disso, ele abre sozinho junto com o Windows.
 
 ## Usar
 
@@ -18,6 +18,8 @@ O instalador baixa cerca de 2 GB, quase tudo do modelo de voz. No fim, aparece o
 4. Espere o "Pronto!", confira e envie.
 
 Se o texto não cair na caixa, clique nela e aperte **Ctrl+V**: ele sempre fica copiado. Para fechar o ditado, clique na plaquinha com o botão direito.
+
+Para ele não abrir mais com o Windows, desligue **Ditado WhatsApp** em Configurações, Aplicativos, Inicialização.
 
 ## Ajustar
 
